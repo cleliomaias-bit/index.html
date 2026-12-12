@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PPE-360° Pedro">
+  <meta name="application-name" content="PPE-360° Pedro">
+  <meta name="theme-color" content="#0f172a">
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="dynamic-manifest" rel="manifest" href="">
+  <title>Calculadora de Diluição &amp; Guia de Etiquetas PPE-360° — Operação Pedro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e5e7eb;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    }
+    .ios-safe-top {
+      padding-top: max(0.625rem, env(safe-area-inset-top, 0px));
+    }
+    .ios-safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .workbench-light {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    .dark-console {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 65%, #090d16 100%);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+    .tactile-btn {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .tactile-btn:active {
+      transform: scale(0.98);
+    }
+    .stage-grid-bg {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    /* Hollywood Cinematic Intro Overlay */
+    @keyframes scanLaser {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes fadeOutCurtain {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    }
+    .hollywood-curtain {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.24) 0%, rgba(2, 6, 23, 0.96) 62%, #02040a 100%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+    .laser-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+      box-shadow: 0 0 18px 3px rgba(56, 189, 248, 0.75);
+      animation: scanLaser 2.2s ease-in-out infinite;
+    }
+    .hud-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+    .curtain-exit {
+      animation: fadeOutCurtain 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen md:pb-8">
+
+  <!-- HOLLYWOOD CINEMATIC INTRO SCREEN -->
+  <div id="hollywood-intro" class="fixed inset-0 z-50 hollywood-curtain text-white flex flex-col items-center justify-center p-5 overflow-hidden select-none">
+    <div class="laser-beam" aria-hidden="true"></div>
+
+    <!-- Corner HUD Brackets -->
+    <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-sky-500/70"></div>
+    <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-sky-500/70"></div>
+    <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-sky-500/70"></div>
+    <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-sky-500/70"></div>
+
+    <div class="max-w-lg w-full text-center space-y-5 relative z-10">
+      <!-- Large Circular Visor for Pedro's Photo -->
+      <div class="relative mx-auto w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
+        <div class="hud-ring absolute inset-0 rounded-full border-2 border-dashed border-sky-400/80"></div>
+        <div class="absolute inset-2 rounded-full border-4 border-sky-400/80 bg-slate-950/90 shadow-2xl overflow-hidden flex items-center justify-center">
+          <img
+            id="pedro-intro-avatar"
+            src="100010306.jpg.jpeg"
+            alt="Pedro — Operação PPE-360°"
+            class="w-full h-full object-cover object-[50%_22%] transition-transform duration-700"
+            onerror="this.classList.add('hidden'); document.getElementById('pedro-intro-fallback').classList.remove('hidden');"
+          />
+          <div id="pedro-intro-fallback" class="hidden flex flex-col items-center justify-center">
+            <span class="font-mono-tech text-5xl sm:text-6xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-200 to-emerald-300">360°</span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-sky-300/80 mt-1">PPE • Pedro</span>
+          </div>
+        </div>
+        <span class="absolute -bottom-2 px-4 py-1 rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 font-mono-tech text-xs font-black tracking-wider uppercase shadow-lg">
+          PPE-360°
+        </span>
+      </div>
+
+      <!-- Cinematic Title -->
+      <div class="space-y-1.5">
+        <p class="font-mono-tech text-[11px] font-bold uppercase tracking-[0.26em] text-sky-400">
+          Protocolo de Precisão Química
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase">
+          Operação <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-300">Pedro</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+          Calibração de Diluição Real, Sequência Química &amp; Controle de pH Neutro
+        </p>
+      </div>
+
+      <!-- Telemetry Boot Box -->
+      <div class="bg-slate-950/75 border border-sky-500/35 rounded-2xl p-4 text-left font-mono-tech text-[11px] space-y-2 shadow-2xl">
+        <div class="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-1.5">
+          <span>SISTEMA PPE-360° • CALIBRAÇÃO</span>
+          <span id="intro-pct" class="text-sky-400 font-extrabold">0%</span>
+        </div>
+        <div class="space-y-1.5 pt-0.5">
+          <div id="boot-line-1" class="flex items-center justify-between text-slate-400 transition-colors">
+            <span>▸ Matriz de Etiquetas F01–F10 &amp; Guarany...</span>
+            <span class="text-emerald-400 font-bold opacity-0 transition-opacity" id="boot-ok-1">[OK]</span>
+          </div>
+          <div id="boot-line-2" class="flex items-center justify-between text-slate-400 transition-colors">
+            <span>▸ Sensor Tira de pH Cral TPH014 (6,5–7,5)...</span>
+            <span class="text-emerald-400 font-bold opacity-0 transition-opacity" id="boot-ok-2">[CALIBRADO]</span>
+          </div>
+          <div id="boot-line-3" class="flex items-center justify-between text-slate-400 transition-colors">
+            <span>▸ Extratora IPC Lava Pro Lite (Água Pura)...</span>
+            <span class="text-emerald-400 font-bold opacity-0 transition-opacity" id="boot-ok-3">[PRONTO]</span>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800 mt-2">
+          <div id="intro-progress-bar" class="h-full bg-gradient-to-r from-sky-500 via-cyan-300 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Intro Actions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        <button type="button" onclick="dismissHollywoodIntro(true)" class="tactile-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 hover:opacity-95 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg">
+          Entrar na Bancada Agora →
+        </button>
+        <label for="upload-pedro-photo" class="tactile-btn cursor-pointer w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/40 font-bold text-xs uppercase tracking-wider">
+          Trocar Foto do Pedro
+        </label>
+        <input type="file" id="upload-pedro-photo" accept="image/*" class="hidden" onchange="handlePedroPhotoUpload(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL APP MODAL (IPHONE & ANDROID) -->
+  <div id="install-app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeInstallModal()">
+    <div class="bg-slate-900 text-white border border-sky-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <img id="install-modal-icon" src="" alt="Ícone PPE-360°" class="w-12 h-12 rounded-xl border border-sky-400/60 shadow-md bg-slate-950">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-white leading-tight">Instalar App PPE-360°</h3>
+            <p id="install-device-label" class="text-[11px] text-sky-400 font-bold mt-0.5">Compatível com iPhone (iOS) e Android</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="tactile-btn w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-sm">✕</button>
+      </div>
+
+      <!-- Native Android One-Tap Install Button -->
+      <div id="native-android-install-box" class="hidden">
+        <button type="button" onclick="triggerNativeInstall()" class="tactile-btn w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg">
+          ⬇ Instalar Aplicativo Agora (1 Toque)
+        </button>
+      </div>
+
+      <!-- Platform Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button type="button" id="inst-tab-ios" onclick="switchInstallGuide('ios')" class="tactile-btn py-1.5 px-2 rounded-lg text-xs font-extrabold bg-sky-500 text-slate-950">
+          🍎 iPhone (Pedro)
+        </button>
+        <button type="button" id="inst-tab-android" onclick="switchInstallGuide('android')" class="tactile-btn py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300">
+          🤖 Android (Seu Celular)
+        </button>
+      </div>
+
+      <!-- iOS Instructions -->
+      <div id="inst-guide-ios" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs text-slate-200 leading-relaxed">
+        <p class="font-extrabold text-sky-300">Como instalar no iPhone (via Safari):</p>
+        <ol class="list-decimal pl-4 space-y-1.5">
+          <li>Abra o link do aplicativo no navegador <strong>Safari</strong> do iPhone.</li>
+          <li>Toque no ícone de <strong>Compartilhar</strong> <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 font-mono-tech text-sky-300 font-bold">⬆</span> na barra inferior da tela.</li>
+          <li>Role para baixo e toque em <strong>“Adicionar à Tela de Início”</strong>.</li>
+          <li>Toque em <strong>“Adicionar”</strong> no canto superior direito. Pronto! Ele vira um app em tela cheia com ícone próprio.</li>
+        </ol>
+      </div>
+
+      <!-- Android Instructions -->
+      <div id="inst-guide-android" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs text-slate-200 leading-relaxed">
+        <p class="font-extrabold text-emerald-300">Como instalar no Android (via Chrome):</p>
+        <ol class="list-decimal pl-4 space-y-1.5">
+          <li>Abra o link do aplicativo no <strong>Google Chrome</strong>.</li>
+          <li>Toque nos <strong>3 pontinhos</strong> <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 font-mono-tech text-emerald-300 font-bold">⋮</span> no canto superior direito.</li>
+          <li>Toque em <strong>“Instalar aplicativo”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</li>
+          <li>Confirme em <strong>“Instalar”</strong>. O ícone <strong>PPE-360°</strong> aparece junto aos seus outros apps!</li>
+        </ol>
+      </div>
+
+      <p class="text-[11px] text-slate-400 text-center">
+        Dica: após instalar, toque uma vez em <strong>📷 Foto</strong> para salvar a foto do Pedro na memória do aparelho.
+      </p>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-slate-950 text-white border-b border-slate-800 px-3 sm:px-6 pb-2.5 ios-safe-top shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="replayHollywoodIntro(false)" title="Reproduzir abertura" class="tactile-btn relative w-9 h-9 rounded-full bg-slate-900 border-2 border-sky-400 overflow-hidden flex items-center justify-center shadow shrink-0">
+          <img
+            id="pedro-header-avatar"
+            src="100010306.jpg.jpeg"
+            alt="Pedro"
+            class="w-full h-full object-cover object-[50%_20%]"
+            onerror="this.classList.add('hidden'); document.getElementById('pedro-header-fallback').classList.remove('hidden');"
+          />
+          <span id="pedro-header-fallback" class="hidden font-mono-tech text-xs font-black text-sky-400">360°</span>
+        </button>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none">
+            Calculadora PPE-360° <span class="text-sky-400">• Operação Pedro</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 mt-0.5">Bancada Interativa de Diluição &amp; Sequência Química</p>
+        </div>
+        <label for="upload-pedro-photo" class="tactile-btn cursor-pointer ml-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[11px] font-extrabold shrink-0">
+          📷 Foto
+        </label>
+      </div>
+
+      <!-- COMPACT STATUS PILL, INSTALL APP & SOUND TOGGLE -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btn-install-app" onclick="openInstallModal()" title="Instalar como aplicativo no iPhone ou Android" class="tactile-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-black shadow">
+          📲 Instalar App
+        </button>
+        <button type="button" id="btn-sound-toggle" onclick="toggleSound()" title="Ativar ou silenciar sons das teclas" class="tactile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-[11px] font-extrabold text-sky-300">
+          🔊 Som ON
+        </button>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Bancada Direta Ativa
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN HORIZONTAL SPLIT-SCREEN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+
+      <!-- =========================================================
+           LEFT COLUMN: LIGHT WORKBENCH INPUTS (A, B, C)
+           ========================================================= -->
+      <section id="light-inputs-workbench" class="md:col-span-6 lg:col-span-7 workbench-light rounded-2xl p-4 sm:p-5 border border-slate-300/80 space-y-4">
+
+        <!-- VIEW 1: PRIMARY SCENARIO & VESSEL FLOW -->
+        <div id="view-vaso" class="space-y-4">
+
+          <!-- A. DEFINIR SERVIÇO -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-tech inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-900 text-sky-400 text-xs font-black shrink-0">A</span>
+                <span class="text-xs font-black uppercase tracking-wider text-slate-800">Serviço • <span class="text-slate-500 font-bold normal-case">O que vai limpar?</span></span>
+              </div>
+              <span id="scenario-status-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-100 text-sky-900">Sofá Rotina ativo</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="scenario-grid">
+              <button type="button" onclick="applyScenario('rotina', true)" data-scenario="rotina" class="scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left">
+                <span class="block text-xs font-extrabold text-slate-900">Sofá Rotina</span>
+                <span class="block text-[10px] text-slate-500 mt-0.5">3 Passos • Base → Alv → Vonixx</span>
+              </button>
+              <button type="button" onclick="applyScenario('pesado', true)" data-scenario="pesado" class="scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left">
+                <span class="block text-xs font-extrabold text-slate-900">Colchão / Pet</span>
+                <span class="block text-[10px] text-slate-500 mt-0.5">4 Passos • Bactran → Base → Alv</span>
+              </button>
+              <button type="button" onclick="applyScenario('linho', true)" data-scenario="linho" class="scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 text-left">
+                <span class="block text-xs font-extrabold text-slate-900">Linho / Delicado</span>
+                <span class="block text-[10px] text-orange-700 font-semibold mt-0.5">2 Passos • Lótus → Vonixx</span>
+              </button>
+              <button type="button" onclick="applyScenario('mofo', true)" data-scenario="mofo" class="scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-400 text-left">
+                <span class="block text-xs font-extrabold text-slate-900">Mancha / Mofo</span>
+                <span class="block text-[10px] text-rose-700 font-semibold mt-0.5">1 Passo • Alvrefresh Puro</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- B. DEFINIR KIT DE VASOS -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-tech inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-900 text-sky-400 text-xs font-black shrink-0">B</span>
+                <span class="text-xs font-black uppercase tracking-wider text-slate-800">Kit de Vasos • <span class="text-slate-500 font-bold normal-case">Onde vai diluir?</span></span>
+              </div>
+              <span id="vessel-folga-hint" class="text-[11px] font-bold text-sky-700">Kit 500 ml</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="setServiceScale('small')" id="scale-btn-small" class="tactile-btn p-3 rounded-xl text-left border-2 border-slate-900 bg-slate-900 text-white shadow-sm">
+                <span class="block text-xs font-black">Kit Frascos 500 ml (Padrão Único)</span>
+                <span class="block text-[10px] opacity-85 mt-0.5">Usa os frascos etiquetados F01 a F10 (sem sobras)</span>
+              </button>
+              <button type="button" onclick="setServiceScale('large')" id="scale-btn-large" class="tactile-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white text-slate-800 hover:border-sky-400">
+                <span class="block text-xs font-black">Kit Guarany Grandes (Verde + Branco + 500ml)</span>
+                <span class="block text-[10px] text-slate-500 mt-0.5">Verde 900ml (Base) • Branco 1.100ml (Ácido) • 500ml (Final)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- C. DEFINIR LINHA QUÍMICA -->
+          <div id="left-base-selector-box">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-tech inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-900 text-sky-400 text-xs font-black shrink-0">C</span>
+                <span class="text-xs font-black uppercase tracking-wider text-slate-800">Linha Química • <span class="text-slate-500 font-bold normal-case">Qual base usar?</span></span>
+              </div>
+              <span id="selected-code-badge" class="font-mono-tech text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">F01 / F02</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="left-base-grid"></div>
+          </div>
+
+          <!-- D. COLLAPSIBLE OPTIONAL TOOLS (ALL 10 BOTTLES F01-F10, REVERSE & IPC RULE) -->
+          <details id="optional-tools-drawer" class="bg-white rounded-xl border-2 border-slate-300/90 p-3 shadow-sm">
+            <summary class="cursor-pointer text-xs font-extrabold text-slate-800 select-none flex items-center justify-between gap-2">
+              <span>⚙ Opcional: Frascos 500 ml (F01–F10), Reverso &amp; Regra IPC</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-100 text-sky-700 shrink-0">Abrir / Fechar</span>
+            </summary>
+
+            <div class="pt-3 mt-3 border-t border-slate-200 space-y-4">
+              <!-- Sub-tabs inside Optional Drawer -->
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="opt-tab-frascos" onclick="switchOptionalSubTab('frascos')" class="tactile-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">
+                  10 Frascos (F01–F10)
+                </button>
+                <button type="button" id="opt-tab-reverso" onclick="switchOptionalSubTab('reverso')" class="tactile-btn py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-950">
+                  Tenho X ml Produto
+                </button>
+                <button type="button" id="opt-tab-manual" onclick="switchOptionalSubTab('manual')" class="tactile-btn py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-950">
+                  Manual &amp; Regra IPC
+                </button>
+              </div>
+
+              <!-- SUBPANEL 1: ALL 10 BOTTLES (500ML) -->
+              <div id="opt-panel-frascos" class="space-y-2">
+                <p class="text-[11px] font-semibold text-slate-600">Toque em qualquer um dos <strong>10 vasos padronizados de 500 ml</strong> para carregar na bancada:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="labels-directory-grid"></div>
+              </div>
+
+              <!-- SUBPANEL 2: REVERSE CALCULATOR ("TENHO X ML") -->
+              <div id="opt-panel-reverso" class="hidden space-y-3">
+                <div class="bg-sky-50 border-l-4 border-sky-600 p-2.5 rounded-r-xl">
+                  <span class="block text-xs font-extrabold text-slate-900">Cálculo Reverso — Aproveitamento de Sobra na Proveta</span>
+                  <span class="block text-[11px] text-slate-600 mt-0.5">Informe quantos ml de concentrado você já mediu para descobrir quanta água adicionar.</span>
+                </div>
+
+                <div>
+                  <label for="rev-prod-input" class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">1. Quantos ml de produto você tem?</label>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setReverseMl(25)" class="tactile-btn px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 hover:border-sky-500 font-mono-tech text-xs font-extrabold">25 ml</button>
+                    <button type="button" onclick="setReverseMl(45)" class="tactile-btn px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 hover:border-sky-500 font-mono-tech text-xs font-extrabold">45 ml</button>
+                    <button type="button" onclick="setReverseMl(80)" class="tactile-btn px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 hover:border-sky-500 font-mono-tech text-xs font-extrabold">80 ml</button>
+                    <button type="button" onclick="setReverseMl(100)" class="tactile-btn px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 hover:border-sky-500 font-mono-tech text-xs font-extrabold">100 ml</button>
+                    <input type="number" id="rev-prod-input" min="1" max="5000" value="45" oninput="updateReverseResultPanel()" class="font-mono-tech w-24 px-2.5 py-1.5 rounded-lg bg-white border-2 border-sky-600 font-extrabold text-xs text-slate-900">
+                  </div>
+                </div>
+
+                <div>
+                  <span class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">2. Qual produto / proporção?</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="rev-product-grid">
+                    <button type="button" onclick="selectReversePreset('pluri_10', 10, 'PLURI / EXTRACTUS / BACTRAN (1:10)', 'Alcalino/Neutro • Tira Final: 6,5–7,5', '#84cc16', 'F01/F04/F05')" data-rev="pluri_10" class="rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-left">
+                      <span class="block text-xs font-extrabold text-slate-900">Pluri / Extractus / Bactran (1:10)</span>
+                      <span class="block text-[10px] text-slate-600">1 parte + 9 partes água</span>
+                    </button>
+                    <button type="button" onclick="selectReversePreset('pluri_5', 5, 'PLURI / ALVREFRESH (1:5 Pesada)', 'Pesada • Conferir Tira 6,5–7,5', '#38bdf8', 'F03 / F07')" data-rev="pluri_5" class="rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left">
+                      <span class="block text-xs font-extrabold text-slate-900">Pluri / Alvrefresh (1:5 Pesada)</span>
+                      <span class="block text-[10px] text-slate-600">1 parte + 4 partes água</span>
+                    </button>
+                    <button type="button" onclick="selectReversePreset('lotus_10', 10, 'KIT POWER TRIO LÓTUS (Oficial G&S)', 'Neutro Seguro • Pesar Pó na Balança 0,1g', '#f97316', 'F06')" data-rev="lotus_10" class="rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-orange-400 text-left">
+                      <span class="block text-xs font-extrabold text-slate-900">Kit Power Trio Lótus (Oficial G&amp;S)</span>
+                      <span class="block text-[10px] text-orange-700 font-semibold">37,5ml líq + 5g pó = 1 L (metade p/ 500ml)</span>
+                    </button>
+                    <button type="button" onclick="selectReversePreset('extractus_20', 20, 'EXTRACTUS MANUTENÇÃO LEVE (1:20)', 'Baixa Espuma • Manutenção Leve', '#ec4899', 'F04 (1:20)')" data-rev="extractus_20" class="rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left">
+                      <span class="block text-xs font-extrabold text-slate-900">Extractus Manutenção (1:20)</span>
+                      <span class="block text-[10px] text-slate-600">1 parte + 19 partes água</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="rev-vessel-fit-box" class="bg-slate-50 p-2.5 rounded-xl border border-slate-300 text-xs text-slate-700"></div>
+              </div>
+
+              <!-- SUBPANEL 3: MANUAL OVERRIDE & IPC RULE -->
+              <div id="opt-panel-manual" class="hidden space-y-3">
+                <div class="bg-amber-50 border border-amber-400 rounded-xl p-2.5 space-y-1">
+                  <span class="block text-[11px] font-black text-amber-950 uppercase">Regra dos 2 Tanques — Extratora IPC Lava Pro Lite</span>
+                  <ul class="text-[11px] text-amber-950 space-y-0.5 pl-4 list-disc">
+                    <li><strong>Tanque Traseiro (Injeção):</strong> <strong>SOMENTE ÁGUA LIMPA PURA</strong> (nunca colocar shampoo na bomba).</li>
+                    <li><strong>Balde Frontal:</strong> Pingar <strong>antiespumante</strong> e <strong>retirar o filtro de pano</strong> antes de aspirar líquido (usar propé TNT na boca da mangueira só na aspiração inicial a seco).</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <span class="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">Escolher Produto Avulso</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="code-grid"></div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">Concentração / Diluição</span>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="ratio-grid"></div>
+                </div>
+                <div>
+                  <span class="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">Recipiente Específico</span>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="vessel-grid"></div>
+                  <div id="custom-volume-box" class="hidden mt-2 bg-slate-50 p-2.5 rounded-xl border-2 border-sky-500 flex items-center justify-between gap-2">
+                    <label for="custom-vol-input" class="text-xs font-extrabold text-slate-800">Volume total (ml):</label>
+                    <input type="number" id="custom-vol-input" min="50" max="10000" step="10" value="500" oninput="onCustomVolumeChange(this.value)" class="font-mono-tech w-24 px-2.5 py-1 rounded-lg border border-slate-300 text-right font-extrabold text-slate-900 focus:outline-none focus:border-sky-600">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+      </section>
+
+      <!-- =========================================================
+           RIGHT COLUMN: DARK REALISTIC TECHNICAL CONSOLE
+           ========================================================= -->
+      <aside id="dark-results-console" class="md:col-span-6 lg:col-span-5 md:sticky md:top-[56px] dark-console text-white rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3.5" aria-live="polite">
+
+        <!-- SEQUENCE BAR (CHAINED STEPS FOR ACTIVE SERVICE) -->
+        <div id="sequence-bar-box" class="bg-slate-950/75 border border-sky-500/40 rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="sequence-bar-title" class="font-mono-tech text-[10px] font-black uppercase tracking-wider text-sky-400">Sequência do Serviço</span>
+            <button type="button" id="btn-next-step" onclick="advanceScenarioStep()" class="tactile-btn bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-[11px] px-2.5 py-1 rounded-lg shadow">
+              Avançar para Próximo Passo →
+            </button>
+          </div>
+          <!-- ALTERNADOR DE BASE QUÍMICA DO 1º PASSO -->
+          <div id="base-swapper-box" class="hidden bg-slate-900/90 border border-slate-700/90 rounded-xl p-2 space-y-1.5">
+            <span class="block font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-300">Produto Base da Limpeza (Mantém a Sequência):</span>
+            <div class="grid grid-cols-3 gap-1.5" id="base-swapper-grid"></div>
+          </div>
+          <div id="sequence-steps-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- PHYSICAL SPRAYER SWITCH ALERT (KIT GUARANY GRANDES) -->
+        <div id="sprayer-switch-banner" class="hidden rounded-xl p-2.5 border-2 flex items-start gap-2.5 text-xs leading-snug">
+          <span id="sprayer-switch-icon" class="text-base leading-none shrink-0 mt-0.5">🔄</span>
+          <div>
+            <span id="sprayer-switch-title" class="block font-mono-tech text-[10px] font-black uppercase tracking-wider">Troca Física de Pulverizador</span>
+            <span id="sprayer-switch-text" class="block text-xs font-semibold mt-0.5"></span>
+          </div>
+        </div>
+
+        <!-- HEADER: CODE, PH & COMPATIBILITY -->
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="res-code-pill" class="font-mono-tech text-xs font-black px-2 py-0.5 rounded bg-sky-500 text-slate-950">F01 / F02</span>
+              <span id="res-ph-pill" class="text-[11px] font-extrabold px-2 py-0.5 rounded border bg-lime-500/20 text-lime-300 border-lime-500/30">Alcalino (9,5–11) • Final: 6,5–7,5</span>
+            </div>
+            <h2 id="res-product-title" class="text-sm sm:text-base font-extrabold text-white mt-1.5 leading-snug">PLURI — Easytech Shield • 1:10</h2>
+            <p id="res-vessel-subtitle" class="text-xs text-slate-400 mt-0.5">Preparo para Frasco 500 ml</p>
+          </div>
+          <span id="stage-compat-badge" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 text-right shrink-0">
+            Guarany Verde / F01–F03
+          </span>
+        </div>
+
+        <!-- SYSTEM-ASSIGNED PHYSICAL CONTAINER CALLOUT -->
+        <div id="assigned-vessel-callout" class="bg-gradient-to-r from-sky-500/20 via-slate-900 to-slate-900 border-2 border-sky-400/80 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="block font-mono-tech text-[10px] font-black uppercase tracking-wider text-sky-300">Pegar na Maleta (Definido pelo Sistema):</span>
+            <span id="assigned-vessel-name" class="block text-sm sm:text-base font-black text-white mt-0.5">Frasco 500 ml • Etiqueta F01 ou F02</span>
+          </div>
+          <span id="assigned-vessel-badge" class="font-mono-tech text-xs font-black px-2.5 py-1.5 rounded-lg bg-sky-400 text-slate-950 shrink-0">
+            F01/F02
+          </span>
+        </div>
+
+        <!-- REALISTIC SVG WORKBENCH STAGE (BOTTLE + PROVETA + PH STRIP) -->
+        <div class="stage-grid-bg rounded-2xl p-3 border border-slate-800 relative">
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400 mb-1">
+            <span id="svg-vessel-caption">Frasco 500 ml</span>
+            <span>Proveta Nalgon 100 ml • Tira Cral TPH014</span>
+          </div>
+          <div id="realistic-svg-container" class="w-full flex justify-center items-center py-1"></div>
+        </div>
+
+        <!-- THREE HIGH-CONTRAST METRIC CARDS -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-900/90 border-2 border-sky-500/60 rounded-xl p-2.5 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">1. Produto</span>
+            <div class="font-mono-tech text-xl sm:text-2xl font-black text-white mt-0.5">
+              <span id="res-product-ml">45</span><span class="text-xs font-bold text-sky-400 ml-0.5">ml</span>
+            </div>
+            <span id="res-measure-tool" class="block text-[10px] text-slate-400 mt-0.5">1x Proveta 100ml</span>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300">2. Água Limpa</span>
+            <div class="font-mono-tech text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">
+              <span id="res-water-ml">455</span><span class="text-xs font-bold text-cyan-400 ml-0.5">ml</span>
+            </div>
+            <span class="block text-[10px] text-slate-400 mt-0.5">Já descontada</span>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300">3. Total Final</span>
+            <div class="font-mono-tech text-xl sm:text-2xl font-black text-emerald-300 mt-0.5">
+              <span id="res-total-ml">500</span><span class="text-xs font-bold text-emerald-400 ml-0.5">ml</span>
+            </div>
+            <span id="res-vessel-short" class="block text-[10px] text-slate-400 mt-0.5">Frasco 500 ml</span>
+          </div>
+        </div>
+
+        <!-- EXTRA OFFICIAL G&S LOTUS FORMULA BREAKDOWN -->
+        <div id="lotus-powder-alert" class="hidden bg-orange-500/20 border-2 border-orange-400 rounded-xl p-3 flex items-start gap-3">
+          <div id="lotus-powder-badge" class="font-mono-tech px-2.5 py-1.5 rounded-lg bg-orange-400 text-slate-950 font-black text-xs shrink-0 mt-0.5">+ 2,5 g</div>
+          <div class="text-xs text-orange-100 leading-snug space-y-1">
+            <strong class="text-orange-300 block">Receita Oficial G&amp;S + Balança Digital 0,1g:</strong>
+            <div id="lotus-powder-detail" class="text-white font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- INTEGRATED CHEMICAL ACTION TIMER (10 MIN / 15 MIN) -->
+        <div class="bg-slate-900/90 border border-slate-700/90 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="block font-mono-tech text-[10px] font-black uppercase tracking-wider text-sky-300">⏱ Cronômetro de Ação Química</span>
+              <span id="timer-status-badge" class="block text-[10px] text-slate-400">Pronto — evita o produto secar na fibra</span>
+            </div>
+            <div id="timer-display" class="font-mono-tech text-xl font-black text-white bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg tracking-wider">
+              10:00
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="btn-timer-10" onclick="startChemicalTimer(10)" class="tactile-btn py-1.5 px-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px]">
+              10 min
+            </button>
+            <button type="button" id="btn-timer-15" onclick="startChemicalTimer(15)" class="tactile-btn py-1.5 px-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black text-[11px]">
+              15 min
+            </button>
+            <button type="button" id="btn-timer-toggle" onclick="toggleChemicalTimer()" class="tactile-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px]">
+              Iniciar
+            </button>
+            <button type="button" id="btn-timer-reset" onclick="resetChemicalTimer()" class="tactile-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px]">
+              Zerar
+            </button>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CRAL TPH014 pH STRIP READER -->
+        <div class="bg-slate-900/90 border border-slate-700/90 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[10px] font-black uppercase tracking-wider text-emerald-300">🧪 Leitor Tira de pH (Cral TPH014)</span>
+            <span class="text-[10px] text-slate-400">Toque na cor da tirinha real</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-ph="acid" onclick="evaluatePhStrip('acid')" class="ph-read-btn tactile-btn py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-extrabold text-[11px]">
+              Ácido (&lt; 6,0)
+            </button>
+            <button type="button" data-ph="neutral" onclick="evaluatePhStrip('neutral')" class="ph-read-btn tactile-btn py-1.5 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 font-extrabold text-[11px]">
+              Neutro (6,5–7,5)
+            </button>
+            <button type="button" data-ph="alkaline" onclick="evaluatePhStrip('alkaline')" class="ph-read-btn tactile-btn py-1.5 px-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/60 text-blue-200 font-extrabold text-[11px]">
+              Alcalino (&ge; 8,0)
+            </button>
+          </div>
+          <div id="ph-reader-feedback" class="hidden rounded-lg p-2 text-[11px] font-semibold leading-snug border"></div>
+        </div>
+
+        <!-- PHYSICAL TOOL GUIDE & SAFETY RULE -->
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
+          <div id="res-physical-tool-guide" class="text-slate-200 leading-snug"></div>
+          <div class="pt-2 border-t border-slate-800 text-amber-300/95 leading-snug flex items-start gap-2">
+            <span class="font-black text-amber-400 shrink-0">⚠</span>
+            <span id="res-safety-warning"></span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE 4-STEP BENCH CHECKLIST -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-300">Checklist de Bancada (Toque p/ Marcar)</span>
+            <button type="button" onclick="resetBenchChecks()" class="text-[11px] text-sky-400 hover:underline font-bold">Limpar</button>
+          </div>
+          <div id="bench-checklist" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- STICKY BOTTOM SUMMARY BAR FOR MOBILE PORTRAIT -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-3 py-2 ios-safe-bottom text-white flex items-center justify-between gap-2 shadow-2xl">
+    <div class="flex items-center gap-1.5 font-mono-tech text-[11px] sm:text-xs">
+      <span id="sticky-code" class="px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-black">F01</span>
+      <span>Prod:<strong id="sticky-prod" class="text-white ml-0.5">45ml</strong></span>
+      <span class="text-slate-600">|</span>
+      <span>Água:<strong id="sticky-water" class="text-cyan-300 ml-0.5">455ml</strong></span>
+      <span class="text-slate-600">|</span>
+      <span>Tot:<strong id="sticky-total" class="text-emerald-300 ml-0.5">500ml</strong></span>
+    </div>
+    <button type="button" id="btn-toggle-mobile-view" onclick="toggleMobileSection()" class="tactile-btn bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg shrink-0">
+      Ver Bancada ↓
+    </button>
+  </div>
+
+  <script>
+    // =========================================================
+    // SAFE STORAGE HELPERS (SANDBOX / IFRAME SAFE)
+    // =========================================================
+    const STORAGE_KEY = 'ppe360_pedro_calc_v6';
+    const AVATAR_STORAGE_KEY = 'ppe360_pedro_custom_avatar';
+
+    function safeSave(data) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function safeLoad() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================
+    // EXACT CHEMICAL INVENTORY OF OPERAÇÃO PEDRO
+    // =========================================================
+    const PRODUCTS = [
+      {
+        id: 'pluri',
+        codes: 'F01 / F02',
+        shortName: 'PLURI (Easytech)',
+        fullName: 'PLURI — Easytech Shield (Alcalino)',
+        liquidColor: '#84cc16',
+        compatBadge: 'Guarany Verde / F01–F03',
+        phCaption: 'Alc. → 6,5–7,5',
+        phPill: 'Alcalino (9,5–11) • Final: 6,5–7,5',
+        phPillClass: 'bg-lime-500/20 text-lime-300 border-lime-500/30',
+        phPads: ['#84cc16', '#22c55e', '#0d9488', '#eab308'],
+        chipBadgeClass: 'bg-lime-100 text-lime-900',
+        chipLabel: 'Alcalino',
+        defaultRatio: 10,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 10, label: '1:10 Padrão', sub: 'F01/F02 • Sofás rotina' },
+          { ratio: 5, label: '1:5 Pesada', sub: 'F03 • Colchão/Pesado' }
+        ],
+        warning: 'PROIBIDO EM LINHO. Exige neutralização com névoa de Xtreme Alvrefresh (F07) e conferência na tira Cral TPH014 (6,5 a 7,5).'
+      },
+      {
+        id: 'extractus',
+        codes: 'F04',
+        shortName: 'EXTRACTUS (Vonixx)',
+        fullName: 'EXTRACTUS — Vonixx (Baixa Espuma)',
+        liquidColor: '#ec4899',
+        compatBadge: 'Guarany Verde / Frasco F04',
+        phCaption: 'Alc. Mod → 7,0',
+        phPill: 'Alc. Moderado (8,5–9,5) • Final: 6,5–7,5',
+        phPillClass: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+        phPads: ['#a3e635', '#22c55e', '#14b8a6', '#eab308'],
+        chipBadgeClass: 'bg-pink-100 text-pink-900',
+        chipLabel: 'Baixa Espuma',
+        defaultRatio: 10,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 10, label: '1:10 Padrão', sub: 'F04 • Sujidade média' },
+          { ratio: 5, label: '1:5 Pesada', sub: 'Encardido intenso' },
+          { ratio: 20, label: '1:20 Leve', sub: 'Manutenção leve' }
+        ],
+        warning: 'Flotador de baixa espumação. Escovar com escova macia + protetor anti-respingo e conferir pH 6,5–7,5 na tira Cral TPH014.'
+      },
+      {
+        id: 'bactran',
+        codes: 'F05',
+        shortName: 'BACTRAN (Vonixx)',
+        fullName: 'BACTRAN — Vonixx (Bactericida/Odores)',
+        liquidColor: '#94a3b8',
+        compatBadge: 'Guarany Verde / Frasco F05',
+        phCaption: 'pH 6,5–7,5',
+        phPill: 'Bactericida • Tira Final: 6,5–7,5',
+        phPillClass: 'bg-slate-500/25 text-slate-200 border-slate-400/30',
+        phPads: ['#a3e635', '#22c55e', '#10b981', '#eab308'],
+        chipBadgeClass: 'bg-slate-200 text-slate-900',
+        chipLabel: 'Odores / Pet',
+        defaultRatio: 10,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 10, label: '1:10 Padrão', sub: 'F05 • Odores orgânicos' },
+          { ratio: 5, label: '1:5 Urina Pet', sub: 'Odor impregnado' },
+          { ratio: 1, label: 'Puro Pontual', sub: 'Foco crítico' }
+        ],
+        warning: 'Indicado para urina de pet, suor e mofo. Agir 10 min e extrair com água pura na IPC; em urina antiga, combinar com Alvrefresh F07.'
+      },
+      {
+        id: 'lotus',
+        codes: 'F06',
+        shortName: 'POWER TRIO LÓTUS',
+        fullName: 'KIT POWER TRIO LÓTUS + MAX FRESH — G&S',
+        liquidColor: '#f97316',
+        compatBadge: 'Frasco F06 / Guarany Verde 1L',
+        phCaption: 'pH 6,5–7,5',
+        phPill: 'Neutro Seguro • Linho & Geral G&S',
+        phPillClass: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+        phPads: ['#a3e635', '#22c55e', '#10b981', '#eab308'],
+        chipBadgeClass: 'bg-orange-100 text-orange-900',
+        chipLabel: 'Linho / Geral G&S',
+        defaultRatio: 10,
+        defaultVessel: '500',
+        isLotusExactFormula: true,
+        ratios: [
+          { ratio: 10, label: 'Oficial G&S', sub: '1L: 25+12,5ml+5g | 500ml: metade' }
+        ],
+        warning: 'OBRIGATÓRIO EM LINHO E FIBRAS NATURAIS (e excelente alternativa geral da G&S para sofás). Usar receita oficial: 25 ml All-01 + 12,5 ml Pré-Imper + 5,0 g Pó por Litro (metade para 500 ml).'
+      },
+      {
+        id: 'alvrefresh',
+        codes: 'F07',
+        shortName: 'ALVREFRESH (1:5 / 1:10)',
+        fullName: 'XTREME ALVREFRESH — G&S (Peróxido Ácido)',
+        liquidColor: '#38bdf8',
+        compatBadge: 'Branco PCP-1P / Frasco F07',
+        phCaption: 'Ácido → 7,0',
+        phPill: 'Peróxido Ácido • Neutralizador pH',
+        phPillClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        phPads: ['#bef264', '#4ade80', '#2dd4bf', '#facc15'],
+        chipBadgeClass: 'bg-sky-100 text-sky-900',
+        chipLabel: 'Peróxido Ácido',
+        defaultRatio: 5,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 5, label: '1:5 Cobertura', sub: 'F07 • Colchão / Pesado' },
+          { ratio: 10, label: '1:10 Névoa Leve', sub: 'Sofá Rotina / Neutralizar' }
+        ],
+        warning: 'NUNCA misturar no mesmo frasco com alcalinos. Usar no Pulverizador Branco PCP-1P ou F07 e puxar a válvula lateral de alívio de pressão após o uso.'
+      },
+      {
+        id: 'alvrefresh_puro',
+        codes: 'F08',
+        shortName: 'ALVREFRESH PURO',
+        fullName: 'XTREME ALVREFRESH PURO — G&S (Pontual)',
+        liquidColor: '#0284c7',
+        compatBadge: 'Frasco F08 (Uso Pontual)',
+        phCaption: 'Ácido Puro',
+        phPill: 'Ácido Concentrado • Pontual',
+        phPillClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        phPads: ['#fde047', '#a3e635', '#34d399', '#f59e0b'],
+        chipBadgeClass: 'bg-rose-100 text-rose-900',
+        chipLabel: 'Puro Pontual',
+        defaultRatio: 1,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 1, label: 'PURO (Sem água)', sub: 'F08 • Mofo / Amarelo' }
+        ],
+        warning: 'USAR LUVAS NITRÍLICAS. Aplicar direto na mancha amarela ou mofo por 10 min antes do flotador geral. Não deixar secar ao sol.'
+      },
+      {
+        id: 'sanitizante',
+        codes: 'F09 / F10',
+        shortName: 'SANITIZANTE VONIXX',
+        fullName: 'SANITIZANTE FINALIZADOR — Vonixx',
+        liquidColor: '#eab308',
+        compatBadge: 'Frascos F09 / F10 (Névoa)',
+        phCaption: 'pH 6,5–7,5',
+        phPill: 'Bacteriostático • Pronto Uso',
+        phPillClass: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+        phPads: ['#a3e635', '#22c55e', '#10b981', '#eab308'],
+        chipBadgeClass: 'bg-yellow-100 text-yellow-900',
+        chipLabel: 'Finalizador',
+        defaultRatio: 1,
+        defaultVessel: '500',
+        ratios: [
+          { ratio: 1, label: 'PRONTO USO', sub: 'F09/F10 • Sem água' },
+          { ratio: 10, label: '1:10 Diluído', sub: 'Opcional p/ galão conc.' }
+        ],
+        warning: 'Névoa leve APÓS extração cruzada, tira Cral TPH014 neutra (6,5–7,5) e alinhamento dos fios. NÃO ENXAGUAR. Consultar cliente alérgico sobre aroma.'
+      }
+    ];
+
+    const VESSELS = [
+      { id: '500', name: 'Frasco 500 ml', short: 'Frasco 500 ml', totalMl: 500, maxCapMl: 500, type: 'spray500' },
+      { id: '900', name: 'Guarany Verde', short: 'Guarany 900 ml', totalMl: 900, maxCapMl: 1000, type: 'guarany900' },
+      { id: '1100', name: 'Branco PCP-1P', short: 'Branco 1.100 ml', totalMl: 1100, maxCapMl: 1250, type: 'branco1100' },
+      { id: '1000', name: 'Guarany 1 L (Lótus)', short: 'Guarany 1 L', totalMl: 1000, maxCapMl: 1200, type: 'guarany900' },
+      { id: 'custom', name: 'Personalizado', short: 'Personalizado', totalMl: 500, maxCapMl: 1000, type: 'spray500' }
+    ];
+
+    const SCENARIO_SEQUENCES = {
+      rotina: {
+        title: 'Sequência • Sofá Rotina',
+        allowBaseSwap: true,
+        baseOptions: [
+          { prodId: 'pluri', label: 'Pluri (Easytech)', stepShortName: 'Pluri 1:10', sub: 'Alcalino • F01/F02', ratio: 10 },
+          { prodId: 'lotus', label: 'Power Trio Lótus (G&S)', stepShortName: 'Lótus (G&S)', sub: 'Oficial G&S • F06', ratio: 10 },
+          { prodId: 'extractus', label: 'Extractus (Vonixx)', stepShortName: 'Extractus 1:10', sub: 'Baixa Espuma • F04', ratio: 10 }
+        ],
+        steps: [
+          { isBaseStep: true, label: '1º Passo: Base Limpadora', role: 'Flotação (Etapa 1)', prodId: 'pluri', ratio: 10, smallVesselId: '500', largeVesselId: '900' },
+          { label: '2º Passo: Alvrefresh 1:10', role: 'Sinergia / Neutralização', prodId: 'alvrefresh', ratio: 10, smallVesselId: '500', largeVesselId: '1100' },
+          { label: '3º Passo: Sanitizante Vonixx', role: 'Finalização (F09/F10)', prodId: 'sanitizante', ratio: 1, smallVesselId: '500', largeVesselId: '500', forceSmall: true }
+        ]
+      },
+      pesado: {
+        title: 'Sequência • Colchão / Pet / Urina',
+        allowBaseSwap: true,
+        baseOptions: [
+          { prodId: 'pluri', label: 'Pluri 1:5 (Easytech)', stepShortName: 'Pluri 1:5', sub: 'Pesado • F03', ratio: 5 },
+          { prodId: 'lotus', label: 'Power Trio Lótus (G&S)', stepShortName: 'Lótus (G&S)', sub: 'Oficial G&S • F06', ratio: 10 },
+          { prodId: 'extractus', label: 'Extractus 1:5 (Vonixx)', stepShortName: 'Extractus 1:5', sub: 'Pesado • F04', ratio: 5 }
+        ],
+        steps: [
+          { label: '1º Passo: Bactran 1:10', role: 'Foco Urina / Odor (F05)', prodId: 'bactran', ratio: 10, smallVesselId: '500', largeVesselId: '900' },
+          { isBaseStep: true, label: '2º Passo: Base Pesada', role: 'Flotação Principal', prodId: 'pluri', ratio: 5, smallVesselId: '500', largeVesselId: '900' },
+          { label: '3º Passo: Alvrefresh 1:5', role: 'Peróxido / Neutralização', prodId: 'alvrefresh', ratio: 5, smallVesselId: '500', largeVesselId: '1100' },
+          { label: '4º Passo: Sanitizante Vonixx', role: 'Finalização (F09/F10)', prodId: 'sanitizante', ratio: 1, smallVesselId: '500', largeVesselId: '500', forceSmall: true }
+        ]
+      },
+      linho: {
+        title: 'Sequência • Linho / Tecido Delicado',
+        allowBaseSwap: false,
+        steps: [
+          { label: '1º Passo: Kit Power Trio Lótus', role: 'Único Permitido G&S (F06)', prodId: 'lotus', ratio: 10, smallVesselId: '500', largeVesselId: '1000' },
+          { label: '2º Passo: Sanitizante Vonixx', role: 'Finalização (F09/F10)', prodId: 'sanitizante', ratio: 1, smallVesselId: '500', largeVesselId: '500', forceSmall: true }
+        ]
+      },
+      mofo: {
+        title: 'Sequência • Mancha / Mofo Pontual',
+        allowBaseSwap: false,
+        steps: [
+          { label: '1º Passo: Alvrefresh Puro', role: 'Tratamento Pontual (F08)', prodId: 'alvrefresh_puro', ratio: 1, smallVesselId: '500', largeVesselId: '500', forceSmall: true }
+        ]
+      }
+    };
+
+    const LABELS_DIRECTORY = [
+      { code: 'F01', name: 'PLURI (1:10 — Uso Diário)', recipe: '45 ml Pluri + 455 ml água', prodId: 'pluri', ratio: 10, vesselId: '500' },
+      { code: 'F02', name: 'PLURI (1:10 — Reserva Diária)', recipe: '45 ml Pluri + 455 ml água', prodId: 'pluri', ratio: 10, vesselId: '500' },
+      { code: 'F03', name: 'PLURI (1:5 — Colchão / Pesado)', recipe: '85 ml Pluri + 415 ml água', prodId: 'pluri', ratio: 5, vesselId: '500' },
+      { code: 'F04', name: 'EXTRACTUS Vonixx (1:10 — Baixa Espuma)', recipe: '45 ml Extractus + 455 ml água', prodId: 'extractus', ratio: 10, vesselId: '500' },
+      { code: 'F05', name: 'BACTRAN Vonixx (1:10 — Urina/Odores)', recipe: '45 ml Bactran + 455 ml água', prodId: 'bactran', ratio: 10, vesselId: '500' },
+      { code: 'F06', name: 'KIT POWER TRIO LÓTUS (Oficial G&S)', recipe: '12,5ml All-01 + 6,3ml Pré + 2,5g Pó + 481,2ml água', prodId: 'lotus', ratio: 10, vesselId: '500' },
+      { code: 'F07', name: 'XTREME ALVREFRESH (1:5 — Cobertura)', recipe: '85 ml Alvrefresh + 415 ml água', prodId: 'alvrefresh', ratio: 5, vesselId: '500' },
+      { code: 'F08', name: 'XTREME ALVREFRESH PURO (Mancha/Mofo)', recipe: '500 ml PURO (sem adicionar água)', prodId: 'alvrefresh_puro', ratio: 1, vesselId: '500' },
+      { code: 'F09', name: 'SANITIZANTE VONIXX (Pronto Uso)', recipe: '500 ml Pronto Uso (não enxaguar)', prodId: 'sanitizante', ratio: 1, vesselId: '500' },
+      { code: 'F10', name: 'SANITIZANTE VONIXX (Reserva Final)', recipe: '500 ml Pronto Uso (não enxaguar)', prodId: 'sanitizante', ratio: 1, vesselId: '500' }
+    ];
+
+    // =========================================================
+    // APPLICATION STATE
+    // =========================================================
+    let state = {
+      activeTab: 'vaso',
+      selectedProductId: 'pluri',
+      selectedRatio: 10,
+      selectedVesselId: '500',
+      serviceScale: 'small',
+      customTotalMl: 500,
+      activeScenario: 'rotina',
+      activeStepIndex: 0,
+      scenarioBaseProductId: 'pluri',
+      revProductId: 'pluri_10',
+      revRatio: 10,
+      revTitle: 'PLURI / EXTRACTUS / BACTRAN (1:10)',
+      revPhBadge: 'Alcalino/Neutro • Tira Final: 6,5–7,5',
+      revColor: '#84cc16',
+      revCode: 'F01/F04/F05',
+      revProdMl: 45,
+      benchChecks: [false, false, false, false],
+      soundEnabled: true
+    };
+
+    function fmt(val) {
+      return Number(val).toLocaleString('pt-BR', {
+        minimumFractionDigits: val % 1 === 0 ? 0 : 1,
+        maximumFractionDigits: 1
+      });
+    }
+
+    function persist() {
+      safeSave(state);
+    }
+
+    // =========================================================
+    // SYNTHESIZED UI SOUND ENGINE (WEB AUDIO API — 100% OFFLINE)
+    // =========================================================
+    let sharedAudioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function unlockIosAudioOnce() {
+      getAudioCtx();
+      window.removeEventListener('touchstart', unlockIosAudioOnce);
+      window.removeEventListener('click', unlockIosAudioOnce);
+    }
+    window.addEventListener('touchstart', unlockIosAudioOnce, { passive: true });
+    window.addEventListener('click', unlockIosAudioOnce, { passive: true });
+
+    function playToneSequence(notes) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = n.type || 'sine';
+          osc.frequency.setValueAtTime(n.freq, now + (n.delay || 0));
+          if (n.freqEnd) {
+            osc.frequency.exponentialRampToValueAtTime(n.freqEnd, now + (n.delay || 0) + (n.dur || 0.12));
+          }
+          gain.gain.setValueAtTime(0.001, now + (n.delay || 0));
+          gain.gain.linearRampToValueAtTime(n.vol || 0.12, now + (n.delay || 0) + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + (n.delay || 0) + (n.dur || 0.12));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + (n.delay || 0));
+          osc.stop(now + (n.delay || 0) + (n.dur || 0.12) + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function playUiSound(kind) {
+      if (!state.soundEnabled) return;
+      switch (kind) {
+        case 'service':
+          playToneSequence([
+            { freq: 523.25, dur: 0.08, vol: 0.11, type: 'triangle', delay: 0 },
+            { freq: 659.25, dur: 0.12, vol: 0.12, type: 'sine', delay: 0.06 }
+          ]);
+          break;
+        case 'vessel':
+          playToneSequence([
+            { freq: 390, freqEnd: 520, dur: 0.075, vol: 0.11, type: 'triangle', delay: 0 }
+          ]);
+          break;
+        case 'base':
+          playToneSequence([
+            { freq: 587.33, dur: 0.07, vol: 0.1, type: 'sine', delay: 0 },
+            { freq: 880, dur: 0.13, vol: 0.1, type: 'sine', delay: 0.055 }
+          ]);
+          break;
+        case 'nextStep':
+          playToneSequence([
+            { freq: 440, dur: 0.07, vol: 0.1, type: 'triangle', delay: 0 },
+            { freq: 554.37, dur: 0.07, vol: 0.11, type: 'triangle', delay: 0.055 },
+            { freq: 659.25, dur: 0.14, vol: 0.12, type: 'sine', delay: 0.11 }
+          ]);
+          break;
+        case 'stepClick':
+          playToneSequence([
+            { freq: 620, dur: 0.07, vol: 0.09, type: 'sine', delay: 0 }
+          ]);
+          break;
+        case 'tick':
+          playToneSequence([
+            { freq: 740, dur: 0.055, vol: 0.09, type: 'sine', delay: 0 }
+          ]);
+          break;
+        case 'checkAll':
+          playToneSequence([
+            { freq: 523.25, dur: 0.09, vol: 0.11, type: 'sine', delay: 0 },
+            { freq: 659.25, dur: 0.09, vol: 0.11, type: 'sine', delay: 0.07 },
+            { freq: 783.99, dur: 0.11, vol: 0.12, type: 'sine', delay: 0.14 },
+            { freq: 1046.5, dur: 0.22, vol: 0.13, type: 'sine', delay: 0.21 }
+          ]);
+          break;
+        case 'phOk':
+          playToneSequence([
+            { freq: 587.33, dur: 0.09, vol: 0.11, type: 'sine', delay: 0 },
+            { freq: 880, dur: 0.18, vol: 0.13, type: 'sine', delay: 0.09 }
+          ]);
+          break;
+        case 'phWarn':
+          playToneSequence([
+            { freq: 310, dur: 0.12, vol: 0.12, type: 'sawtooth', delay: 0 },
+            { freq: 245, dur: 0.18, vol: 0.12, type: 'sawtooth', delay: 0.14 }
+          ]);
+          break;
+        case 'timerStart':
+          playToneSequence([
+            { freq: 880, dur: 0.06, vol: 0.1, type: 'sine', delay: 0 },
+            { freq: 1174.66, dur: 0.09, vol: 0.1, type: 'sine', delay: 0.07 }
+          ]);
+          break;
+        case 'enter':
+          playToneSequence([
+            { freq: 330, freqEnd: 660, dur: 0.16, vol: 0.11, type: 'sine', delay: 0 },
+            { freq: 880, dur: 0.18, vol: 0.1, type: 'triangle', delay: 0.1 }
+          ]);
+          break;
+      }
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      if (state.soundEnabled) {
+        btn.textContent = '🔊 Som ON';
+        btn.className = 'tactile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-[11px] font-extrabold text-sky-300';
+      } else {
+        btn.textContent = '🔇 Mudo';
+        btn.className = 'tactile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-400';
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundButton();
+      if (state.soundEnabled) playUiSound('vessel');
+      persist();
+    }
+
+    // =========================================================
+    // SCENARIO, SCALE & SEQUENCE ENGINE
+    // =========================================================
+    function getResolvedStep(rawStep) {
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      if (!rawStep.isBaseStep || !seq || !seq.allowBaseSwap) {
+        return rawStep;
+      }
+      const chosen = seq.baseOptions.find(o => o.prodId === state.scenarioBaseProductId) || seq.baseOptions[0];
+      const stepNumPrefix = rawStep.label.split(':')[0] || '1º Passo';
+      return {
+        ...rawStep,
+        prodId: chosen.prodId,
+        ratio: chosen.ratio,
+        label: `${stepNumPrefix}: ${chosen.stepShortName || chosen.label.split(' ')[0]}`,
+        role: chosen.sub
+      };
+    }
+
+    function resolveVesselForStep(step, prodId) {
+      if (step.forceSmall) return '500';
+      if (state.serviceScale === 'large') {
+        if (prodId === 'lotus') return '1000';
+        return step.largeVesselId || '900';
+      }
+      return step.smallVesselId || '500';
+    }
+
+    function clearPhFeedback() {
+      const box = document.getElementById('ph-reader-feedback');
+      if (box) box.classList.add('hidden');
+      document.querySelectorAll('.ph-read-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-white');
+      });
+    }
+
+    function applyScenario(scenarioKey, fromUser = true) {
+      const seq = SCENARIO_SEQUENCES[scenarioKey];
+      if (!seq) return;
+      if (fromUser) playUiSound('service');
+      state.activeTab = 'vaso';
+      state.activeScenario = scenarioKey;
+      state.activeStepIndex = 0;
+
+      clearPhFeedback();
+
+      if (seq.allowBaseSwap && seq.baseOptions) {
+        if (!seq.baseOptions.some(o => o.prodId === state.scenarioBaseProductId)) {
+          state.scenarioBaseProductId = seq.baseOptions[0].prodId;
+        }
+      }
+
+      const revPanel = document.getElementById('opt-panel-reverso');
+      if (revPanel && !revPanel.classList.contains('hidden')) {
+        switchOptionalSubTab('frascos');
+      }
+
+      updateScenarioButtons();
+      applyScenarioStep(0, false);
+    }
+
+    function setServiceScale(scale) {
+      playUiSound('vessel');
+      state.serviceScale = scale === 'large' ? 'large' : 'small';
+      updateScaleButtons();
+
+      if (state.activeScenario && SCENARIO_SEQUENCES[state.activeScenario]) {
+        applyScenarioStep(state.activeStepIndex, false);
+      } else {
+        if (state.serviceScale === 'small') {
+          state.selectedVesselId = '500';
+        } else {
+          if (state.selectedProductId === 'alvrefresh') state.selectedVesselId = '1100';
+          else if (state.selectedProductId === 'lotus') state.selectedVesselId = '1000';
+          else if (state.selectedProductId === 'sanitizante' || state.selectedProductId === 'alvrefresh_puro') state.selectedVesselId = '500';
+          else state.selectedVesselId = '900';
+        }
+        renderVesselGrid();
+        calculateAll();
+        persist();
+      }
+    }
+
+    function updateScaleButtons() {
+      const btnSmall = document.getElementById('scale-btn-small');
+      const btnLarge = document.getElementById('scale-btn-large');
+      if (!btnSmall || !btnLarge) return;
+
+      const activeClass = 'tactile-btn p-3 rounded-xl text-left border-2 border-slate-900 bg-slate-900 text-white shadow-sm';
+      const inactiveClass = 'tactile-btn p-3 rounded-xl text-left border-2 border-slate-200 bg-white text-slate-800 hover:border-sky-400';
+
+      btnSmall.className = state.serviceScale === 'small' ? activeClass : inactiveClass;
+      btnLarge.className = state.serviceScale === 'large' ? activeClass : inactiveClass;
+
+      const subSmall = btnSmall.querySelector('span:last-child');
+      const subLarge = btnLarge.querySelector('span:last-child');
+      if (subSmall) subSmall.className = state.serviceScale === 'small' ? 'block text-[10px] opacity-85 mt-0.5' : 'block text-[10px] text-slate-500 mt-0.5';
+      if (subLarge) subLarge.className = state.serviceScale === 'large' ? 'block text-[10px] opacity-85 mt-0.5' : 'block text-[10px] text-slate-500 mt-0.5';
+    }
+
+    function selectScenarioBase(prodId) {
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      if (!seq || !seq.allowBaseSwap) return;
+      playUiSound('base');
+      state.scenarioBaseProductId = prodId;
+      state.activeTab = 'vaso';
+
+      const baseStepIdx = seq.steps.findIndex(s => s.isBaseStep);
+      applyScenarioStep(baseStepIdx >= 0 ? baseStepIdx : 0, false);
+    }
+
+    function applyScenarioStep(stepIdx, fromUser = false) {
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      if (!seq) return;
+      if (fromUser) playUiSound('stepClick');
+      const safeIdx = Math.max(0, Math.min(seq.steps.length - 1, Number(stepIdx) || 0));
+      state.activeStepIndex = safeIdx;
+      state.activeTab = 'vaso';
+
+      const step = getResolvedStep(seq.steps[safeIdx]);
+      state.selectedProductId = step.prodId;
+      state.selectedRatio = step.ratio;
+      state.selectedVesselId = resolveVesselForStep(step, step.prodId);
+      state.benchChecks = [false, false, false, false];
+
+      const scaleLabel = state.serviceScale === 'large' ? 'Guarany Grandes' : 'Kit 500 ml';
+      const tagEl = document.getElementById('scenario-status-tag');
+      if (tagEl) {
+        tagEl.textContent = `${seq.title.replace('Sequência • ', '')} (${safeIdx + 1}/${seq.steps.length}) • ${scaleLabel}`;
+      }
+
+      renderSequenceBar();
+      renderCodeGrid();
+      renderRatioGrid();
+      renderVesselGrid();
+      calculateAll();
+      persist();
+    }
+
+    function advanceScenarioStep() {
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      if (!seq) return;
+      playUiSound('nextStep');
+      const nextIdx = (state.activeStepIndex + 1) % seq.steps.length;
+      applyScenarioStep(nextIdx, false);
+    }
+
+    // =========================================================
+    // OPTIONAL DRAWER CONTROLS (MANUAL & REVERSE & 10 FRASCOS)
+    // =========================================================
+    function switchOptionalSubTab(sub) {
+      const panels = ['frascos', 'reverso', 'manual'];
+      panels.forEach(p => {
+        const panelEl = document.getElementById('opt-panel-' + p);
+        const btnEl = document.getElementById('opt-tab-' + p);
+        const isCurrent = p === sub;
+        if (panelEl) panelEl.classList.toggle('hidden', !isCurrent);
+        if (btnEl) {
+          btnEl.className = isCurrent
+            ? 'tactile-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white shadow-sm'
+            : 'tactile-btn py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-950';
+        }
+      });
+
+      if (sub === 'reverso') {
+        state.activeTab = 'reverso';
+        updateReverseResultPanel();
+      } else {
+        state.activeTab = 'vaso';
+        calculateAll();
+      }
+      persist();
+    }
+
+    function selectProduct(prodId) {
+      const prod = PRODUCTS.find(p => p.id === prodId);
+      if (!prod) return;
+      playUiSound('base');
+      state.activeTab = 'vaso';
+      state.activeScenario = '';
+      state.selectedProductId = prod.id;
+      state.selectedRatio = prod.defaultRatio;
+      state.selectedVesselId = prod.defaultVessel;
+      state.benchChecks = [false, false, false, false];
+      const tagEl = document.getElementById('scenario-status-tag');
+      if (tagEl) tagEl.textContent = 'Modo Avulso / Manual';
+      updateScenarioButtons();
+      renderSequenceBar();
+      renderCodeGrid();
+      renderRatioGrid();
+      renderVesselGrid();
+      calculateAll();
+      persist();
+    }
+
+    function selectRatio(ratio) {
+      playUiSound('tick');
+      state.activeTab = 'vaso';
+      state.selectedRatio = Number(ratio);
+      state.benchChecks = [false, false, false, false];
+      renderRatioGrid();
+      calculateAll();
+      persist();
+    }
+
+    function selectVessel(vesselId) {
+      playUiSound('vessel');
+      state.activeTab = 'vaso';
+      state.selectedVesselId = vesselId;
+      state.benchChecks = [false, false, false, false];
+      renderVesselGrid();
+      calculateAll();
+      persist();
+    }
+
+    function onCustomVolumeChange(val) {
+      state.customTotalMl = Math.max(50, Math.min(10000, Number(val) || 500));
+      state.selectedVesselId = 'custom';
+      calculateAll();
+      persist();
+    }
+
+    function loadFromDirectory(prodId, ratio, vesselId) {
+      playUiSound('base');
+      state.activeTab = 'vaso';
+      state.activeScenario = '';
+      state.selectedProductId = prodId;
+      state.selectedRatio = ratio;
+      state.selectedVesselId = vesselId || '500';
+      state.serviceScale = 'small';
+      state.benchChecks = [false, false, false, false];
+
+      const tagEl = document.getElementById('scenario-status-tag');
+      if (tagEl) tagEl.textContent = 'Frasco 500 ml (Avulso)';
+
+      updateScaleButtons();
+      updateScenarioButtons();
+      renderSequenceBar();
+      renderCodeGrid();
+      renderRatioGrid();
+      renderVesselGrid();
+      calculateAll();
+      persist();
+
+      if (window.innerWidth < 768) scrollToConsole();
+    }
+
+    function setReverseMl(ml) {
+      playUiSound('tick');
+      const inp = document.getElementById('rev-prod-input');
+      if (inp) inp.value = ml;
+      state.activeTab = 'reverso';
+      updateReverseResultPanel();
+    }
+
+    function selectReversePreset(id, ratio, title, phBadge, color, code) {
+      playUiSound('base');
+      state.activeTab = 'reverso';
+      state.revProductId = id;
+      state.revRatio = ratio;
+      state.revTitle = title;
+      state.revPhBadge = phBadge;
+      state.revColor = color;
+      state.revCode = code;
+
+      document.querySelectorAll('.rev-preset-btn').forEach(btn => {
+        const active = btn.dataset.rev === id;
+        btn.className = active
+          ? 'rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-left'
+          : 'rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left';
+      });
+      updateReverseResultPanel();
+    }
+
+    // =========================================================
+    // MOBILE TOGGLE (VER BANCADA ↓ / VER OPÇÕES ↑)
+    // =========================================================
+    function isConsoleInView() {
+      const consoleEl = document.getElementById('dark-results-console');
+      if (!consoleEl) return false;
+      const rect = consoleEl.getBoundingClientRect();
+      return rect.top < window.innerHeight * 0.45;
+    }
+
+    function updateMobileToggleButton() {
+      const btn = document.getElementById('btn-toggle-mobile-view');
+      if (!btn) return;
+      if (isConsoleInView()) {
+        btn.textContent = 'Ver Opções ↑';
+        btn.className = 'tactile-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg shrink-0';
+      } else {
+        btn.textContent = 'Ver Bancada ↓';
+        btn.className = 'tactile-btn bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg shrink-0';
+      }
+    }
+
+    function scrollToConsole() {
+      const consoleEl = document.getElementById('dark-results-console');
+      if (consoleEl) {
+        const y = consoleEl.getBoundingClientRect().top + window.scrollY - 62;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function toggleMobileSection() {
+      if (isConsoleInView()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        scrollToConsole();
+      }
+    }
+
+    window.addEventListener('scroll', updateMobileToggleButton, { passive: true });
+
+    // =========================================================
+    // RENDER SEQUENCE BAR & LEFT BASE SELECTOR
+    // =========================================================
+    function renderSequenceBar() {
+      const box = document.getElementById('sequence-bar-box');
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      renderLeftBaseGrid();
+      if (!box) return;
+      if (!seq) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('sequence-bar-title').textContent = seq.title;
+
+      const nextBtn = document.getElementById('btn-next-step');
+      if (nextBtn) {
+        if (seq.steps.length <= 1) {
+          nextBtn.classList.add('hidden');
+        } else {
+          nextBtn.classList.remove('hidden');
+          const isLast = state.activeStepIndex === seq.steps.length - 1;
+          nextBtn.textContent = isLast ? 'Voltar ao 1º Passo ↺' : 'Avançar para Próximo Passo →';
+        }
+      }
+
+      const swapperBox = document.getElementById('base-swapper-box');
+      const swapperGrid = document.getElementById('base-swapper-grid');
+      if (seq.allowBaseSwap && seq.baseOptions && swapperBox && swapperGrid) {
+        swapperBox.classList.remove('hidden');
+        swapperGrid.innerHTML = seq.baseOptions.map(opt => {
+          const isSelected = opt.prodId === state.scenarioBaseProductId;
+          const style = isSelected
+            ? 'bg-orange-500 text-slate-950 border-2 border-orange-300 font-black shadow'
+            : 'bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-slate-500 font-bold';
+          return `
+            <button type="button" onclick="selectScenarioBase('${opt.prodId}')" class="tactile-btn px-2 py-1.5 rounded-lg text-left ${style}">
+              <span class="block text-[10px] leading-tight truncate">${opt.label}</span>
+              <span class="block text-[9px] opacity-85 truncate">${opt.sub}</span>
+            </button>
+          `;
+        }).join('');
+      } else if (swapperBox) {
+        swapperBox.classList.add('hidden');
+      }
+
+      const stepsGrid = document.getElementById('sequence-steps-grid');
+      stepsGrid.innerHTML = seq.steps.map((rawStep, idx) => {
+        const s = getResolvedStep(rawStep);
+        const isCurrent = idx === state.activeStepIndex;
+        const targetVesselId = resolveVesselForStep(s, s.prodId);
+        const targetVessel = VESSELS.find(v => v.id === targetVesselId) || VESSELS[0];
+        const style = isCurrent
+          ? 'bg-sky-500/25 border-2 border-sky-400 text-white'
+          : 'bg-slate-900/90 border border-slate-800 text-slate-300 hover:border-slate-600';
+        return `
+          <button type="button" onclick="applyScenarioStep(${idx}, true)" class="tactile-btn p-2 rounded-xl text-left ${style}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="block text-[11px] font-extrabold leading-tight truncate">${s.label}</span>
+              <span class="font-mono-tech text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0">${targetVessel.short}</span>
+            </div>
+            <span class="block text-[10px] opacity-80 mt-0.5 truncate">${s.role}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLeftBaseGrid() {
+      const leftBox = document.getElementById('left-base-selector-box');
+      const leftGrid = document.getElementById('left-base-grid');
+      if (!leftBox || !leftGrid) return;
+
+      const seq = SCENARIO_SEQUENCES[state.activeScenario];
+      const baseOptions = (seq && seq.allowBaseSwap && seq.baseOptions)
+        ? seq.baseOptions
+        : [
+            { prodId: 'pluri', label: 'Pluri (Easytech)', sub: 'Alcalino Forte • F01–F03', ratio: 10 },
+            { prodId: 'lotus', label: 'Power Trio Lótus (G&S)', sub: 'Oficial G&S • F06', ratio: 10 },
+            { prodId: 'extractus', label: 'Extractus (Vonixx)', sub: 'Baixa Espuma • F04', ratio: 10 }
+          ];
+
+      const lockedMessage = seq && !seq.allowBaseSwap
+        ? `<div class="col-span-full bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs text-amber-950 font-semibold">Neste serviço específico (${seq.title.replace('Sequência • ', '')}), o sistema trava automaticamente no produto técnico obrigatório.</div>`
+        : '';
+
+      leftGrid.innerHTML = lockedMessage + baseOptions.map(opt => {
+        const isLocked = seq && !seq.allowBaseSwap;
+        const isSelected = !isLocked && (seq ? opt.prodId === state.scenarioBaseProductId : opt.prodId === state.selectedProductId);
+        const btnClass = isLocked
+          ? 'opacity-45 cursor-not-allowed border-2 border-slate-200 bg-slate-100 text-slate-500'
+          : (isSelected
+            ? 'border-2 border-slate-900 bg-slate-900 text-white shadow-md'
+            : 'border-2 border-slate-200 bg-white hover:border-sky-400 text-slate-900');
+        return `
+          <button type="button" ${isLocked ? 'disabled' : `onclick="selectLeftBaseProduct('${opt.prodId}')"`} class="tactile-btn p-2.5 rounded-xl text-left ${btnClass}">
+            <span class="block text-xs font-extrabold leading-tight">${opt.label}</span>
+            <span class="block text-[10px] ${isSelected ? 'text-sky-300' : 'text-slate-500'} mt-0.5">${opt.sub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLeftBaseProduct(prodId) {
+      if (state.activeScenario && SCENARIO_SEQUENCES[state.activeScenario]) {
+        selectScenarioBase(prodId);
+      } else {
+        selectProduct(prodId);
+      }
+    }
+
+    function updateScenarioButtons() {
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const isMatch = btn.dataset.scenario === state.activeScenario;
+        btn.className = isMatch
+          ? 'scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 ring-2 ring-sky-500/25 text-left'
+          : 'scenario-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left';
+      });
+    }
+
+    // =========================================================
+    // RENDER OPTIONAL DRAWER GRIDS
+    // =========================================================
+    function renderCodeGrid() {
+      const grid = document.getElementById('code-grid');
+      if (!grid) return;
+      grid.innerHTML = PRODUCTS.map(p => {
+        const active = p.id === state.selectedProductId;
+        const cardStyle = active
+          ? 'border-2 border-slate-900 bg-slate-900 text-white shadow-md'
+          : 'border-2 border-slate-200 bg-white hover:border-slate-400 text-slate-900';
+        const codeStyle = active
+          ? 'bg-sky-400 text-slate-950'
+          : 'bg-slate-100 text-slate-800';
+        return `
+          <button type="button" onclick="selectProduct('${p.id}')" class="tactile-btn p-2.5 rounded-xl text-left flex items-center justify-between gap-2 ${cardStyle}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-tech text-[11px] font-black px-1.5 py-0.5 rounded ${codeStyle}">${p.codes}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${p.chipBadgeClass}">${p.chipLabel}</span>
+              </div>
+              <span class="block text-xs font-extrabold mt-1 truncate">${p.shortName}</span>
+            </div>
+            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20" style="background:${p.liquidColor};"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRatioGrid() {
+      const product = PRODUCTS.find(p => p.id === state.selectedProductId) || PRODUCTS[0];
+      const grid = document.getElementById('ratio-grid');
+      if (!grid) return;
+      grid.innerHTML = product.ratios.map(r => {
+        const active = r.ratio === state.selectedRatio;
+        const style = active
+          ? 'border-2 border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-500/20'
+          : 'border-2 border-slate-200 bg-white hover:border-sky-400 text-slate-800';
+        return `
+          <button type="button" onclick="selectRatio(${r.ratio})" class="tactile-btn p-2.5 rounded-xl text-left ${style}">
+            <span class="block text-xs font-black">${r.label}</span>
+            <span class="block text-[10px] text-slate-500 mt-0.5">${r.sub}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderVesselGrid() {
+      const grid = document.getElementById('vessel-grid');
+      if (!grid) return;
+      grid.innerHTML = VESSELS.map(v => {
+        const active = v.id === state.selectedVesselId;
+        const style = active
+          ? 'border-2 border-sky-600 bg-sky-50 text-slate-950 ring-2 ring-sky-500/20'
+          : 'border-2 border-slate-200 bg-white hover:border-sky-400 text-slate-800';
+        return `
+          <button type="button" onclick="selectVessel('${v.id}')" class="tactile-btn p-2.5 rounded-xl text-left ${style}">
+            <span class="block text-xs font-extrabold leading-tight">${v.name}</span>
+            <span class="font-mono-tech block text-[10px] text-slate-500 mt-0.5">${v.id === 'custom' ? 'Digitar ml' : fmt(v.totalMl) + ' ml'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const customBox = document.getElementById('custom-volume-box');
+      if (customBox) {
+        customBox.classList.toggle('hidden', state.selectedVesselId !== 'custom');
+      }
+    }
+
+    function renderAllLabelsDirectory() {
+      const grid = document.getElementById('labels-directory-grid');
+      if (!grid) return;
+      grid.innerHTML = LABELS_DIRECTORY.map(item => `
+        <button type="button" onclick="loadFromDirectory('${item.prodId}', ${item.ratio}, '${item.vesselId}')" class="tactile-btn p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-500 text-left flex items-start gap-2.5">
+          <span class="font-mono-tech text-xs font-black px-2 py-1 rounded bg-slate-900 text-sky-400 shrink-0">${item.code}</span>
+          <div class="min-w-0">
+            <span class="block text-xs font-extrabold text-slate-900 leading-tight">${item.name}</span>
+            <span class="block text-[11px] font-semibold text-sky-700 mt-0.5">${item.recipe}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================
+    // EXACT FIELD ROUNDING HELPER (OFFICIAL G&S LOTUS + PPE-360°)
+    // =========================================================
+    function computeExactSolution(totalMl, ratio, isLotus) {
+      if (isLotus) {
+        const scale = totalMl / 1000;
+        const all01Ml = Math.round(25 * scale * 10) / 10;
+        const preImperMl = Math.round(12.5 * scale * 10) / 10;
+        const prodMl = Math.round((all01Ml + preImperMl) * 10) / 10;
+        const powderGrams = Math.round(5 * scale * 10) / 10;
+        const waterMl = Math.round((totalMl - prodMl) * 10) / 10;
+        return { prodMl, waterMl, powderGrams, all01Ml, preImperMl };
+      }
+      if (ratio === 1) {
+        return { prodMl: totalMl, waterMl: 0, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      }
+      if (totalMl === 500 && ratio === 10) return { prodMl: 45, waterMl: 455, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      if (totalMl === 500 && ratio === 5) return { prodMl: 85, waterMl: 415, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      if (totalMl === 900 && ratio === 10) return { prodMl: 80, waterMl: 820, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      if (totalMl === 900 && ratio === 5) return { prodMl: 150, waterMl: 750, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      if (totalMl === 1100 && ratio === 10) return { prodMl: 100, waterMl: 1000, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+      if (totalMl === 1100 && ratio === 5) return { prodMl: 185, waterMl: 915, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+
+      const prodMl = Math.round((totalMl / ratio) * 10) / 10;
+      const waterMl = Math.round((totalMl - prodMl) * 10) / 10;
+      return { prodMl, waterMl, powderGrams: 0, all01Ml: 0, preImperMl: 0 };
+    }
+
+    // =========================================================
+    // PHYSICAL SPRAYER SWITCH ALERT (KIT GUARANY GRANDES)
+    // =========================================================
+    function updateSprayerSwitchBanner(vessel, product) {
+      const banner = document.getElementById('sprayer-switch-banner');
+      const titleEl = document.getElementById('sprayer-switch-title');
+      const textEl = document.getElementById('sprayer-switch-text');
+      const iconEl = document.getElementById('sprayer-switch-icon');
+      if (!banner || !titleEl || !textEl || !iconEl) return;
+
+      if (state.activeTab === 'reverso' || state.serviceScale !== 'large') {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (vessel.id === '1100') {
+        banner.className = 'rounded-xl p-2.5 border-2 border-sky-400 bg-sky-500/20 text-sky-100 flex items-start gap-2.5 text-xs leading-snug';
+        iconEl.textContent = '⚪';
+        titleEl.textContent = 'Troca Física → Pulverizador BRANCO PCP-1P (Ácido)';
+        textEl.textContent = 'Deixe o Guarany Verde de lado e pegue o BRANCO PCP-1P (exclusivo peróxido ácido). Puxe a válvula lateral de alívio de pressão após o uso!';
+      } else if (vessel.id === '900' || vessel.id === '1000') {
+        banner.className = 'rounded-xl p-2.5 border-2 border-emerald-400/80 bg-emerald-500/15 text-emerald-100 flex items-start gap-2.5 text-xs leading-snug';
+        iconEl.textContent = '🟢';
+        titleEl.textContent = 'Pulverizador Guarany VERDE (Exclusivo Base Etapa 1)';
+        textEl.textContent = product.id === 'bactran'
+          ? 'Use o Guarany Verde (ou frasco F05 se for ponto pequeno). Enxágue o tanque antes de trocar para a base pesada.'
+          : 'Tanque exclusivo para base limpadora (Pluri, Lótus ou Extractus). Nunca colocar Xtreme Alvrefresh neste tanque.';
+      } else {
+        banner.className = 'rounded-xl p-2.5 border-2 border-yellow-400/80 bg-yellow-500/15 text-yellow-100 flex items-start gap-2.5 text-xs leading-snug';
+        iconEl.textContent = '💨';
+        titleEl.textContent = 'Troca Física → Borrifador Manual 500 ml (Acabamento)';
+        textEl.textContent = 'Pegue o borrifador manual de 500 ml para névoa leve final (ou aplicação pontual sem desperdiçar produto).';
+      }
+    }
+
+    // =========================================================
+    // REALISTIC SVG WORKBENCH STAGE (BOTTLE + PROVETA + PH STRIP)
+    // =========================================================
+    function renderRealisticStage(cfg) {
+      const container = document.getElementById('realistic-svg-container');
+      if (!container) return;
+
+      const fillRatio = Math.min(0.92, Math.max(0.18, cfg.totalMl / Math.max(cfg.maxCapMl || 500, cfg.totalMl)));
+      const prodFrac = cfg.totalMl > 0 ? Math.min(1, cfg.prodMl / cfg.totalMl) : 0;
+      const waterFrac = 1 - prodFrac;
+
+      const provetaFillPct = cfg.waterMl === 0 ? 1 : Math.min(1, Math.max(0.08, cfg.prodMl / 100));
+      const provetaH = Math.round(78 * provetaFillPct);
+      const provetaY = 128 - provetaH;
+      const provetaLabel = cfg.prodMl <= 100 ? `${fmt(cfg.prodMl)}ml` : '100ml+';
+
+      const phPads = cfg.phPads || ['#a3e635', '#22c55e', '#10b981', '#eab308'];
+      let vesselSvg = '';
+
+      if (cfg.vesselType === 'spray500') {
+        const bodyH = 74;
+        const totalFillH = Math.round(bodyH * fillRatio);
+        const prodH = Math.max(6, Math.round(totalFillH * prodFrac));
+        const waterH = Math.max(0, totalFillH - prodH);
+        const bottomY = 144;
+        const prodY = bottomY - prodH;
+        const waterY = prodY - waterH;
+
+        vesselSvg = `
+          <g transform="translate(22, 6)">
+            <!-- Trigger Nozzle -->
+            <path d="M52 24 L82 24 L86 30 L74 34 L70 46 L56 46 L56 32 L46 32 Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.2"/>
+            <path d="M74 34 L84 44 L78 46 L70 38 Z" fill="#38bdf8"/>
+            <rect x="53" y="45" width="20" height="9" rx="2" fill="#334155"/>
+            <clipPath id="bottleClip500">
+              <path d="M44 64 Q44 54 54 54 L72 54 Q82 54 82 64 L88 76 L88 140 Q88 146 82 146 L44 146 Q38 146 38 140 L38 76 Z"/>
+            </clipPath>
+            <g clip-path="url(#bottleClip500)">
+              <rect x="36" y="${waterY}" width="56" height="${waterH + 2}" fill="#38bdf8" opacity="0.42"/>
+              <rect x="36" y="${prodY}" width="56" height="${prodH + 6}" fill="${cfg.liquidColor}" opacity="0.92"/>
+            </g>
+            <path d="M44 64 Q44 54 54 54 L72 54 Q82 54 82 64 L88 76 L88 140 Q88 146 82 146 L44 146 Q38 146 38 140 L38 76 Z" fill="rgba(255,255,255,0.06)" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="44" y="88" width="38" height="24" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+            <text x="63" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#38bdf8">${cfg.activeCode}</text>
+            <text x="63" y="159" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#94a3b8">500 ml</text>
+          </g>
+        `;
+      } else {
+        const isWhite = cfg.vesselType === 'branco1100';
+        const tankStroke = isWhite ? '#f8fafc' : '#22c55e';
+        const capFill = isWhite ? '#e2e8f0' : '#15803d';
+        const bodyTint = isWhite ? 'rgba(248, 250, 252, 0.22)' : 'rgba(34, 197, 94, 0.14)';
+        const bodyH = 74;
+        const totalFillH = Math.round(bodyH * fillRatio);
+        const prodH = Math.max(7, Math.round(totalFillH * prodFrac));
+        const waterH = Math.max(0, totalFillH - prodH);
+        const bottomY = 144;
+        const prodY = bottomY - prodH;
+        const waterY = prodY - waterH;
+
+        vesselSvg = `
+          <g transform="translate(18, 6)">
+            <!-- Pump Handle & Nozzle -->
+            <rect x="50" y="14" width="28" height="7" rx="3" fill="${capFill}"/>
+            <rect x="61" y="21" width="6" height="16" fill="#cbd5e1"/>
+            <path d="M46 37 L82 37 L86 48 L42 48 Z" fill="${capFill}" stroke="#0f172a" stroke-width="1"/>
+            <path d="M82 40 L102 36 L102 42 L82 46 Z" fill="#94a3b8"/>
+            ${isWhite ? '<circle cx="88" cy="58" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>' : ''}
+            <clipPath id="guaranyClip">
+              <path d="M36 62 Q36 50 50 48 L78 48 Q92 50 92 62 L94 138 Q94 146 84 146 L44 146 Q34 146 34 138 Z"/>
+            </clipPath>
+            <g clip-path="url(#guaranyClip)">
+              <rect x="32" y="${waterY}" width="66" height="${waterH + 2}" fill="#38bdf8" opacity="0.38"/>
+              <rect x="32" y="${prodY}" width="66" height="${prodH + 6}" fill="${cfg.liquidColor}" opacity="0.92"/>
+            </g>
+            <path d="M36 62 Q36 50 50 48 L78 48 Q92 50 92 62 L94 138 Q94 146 84 146 L44 146 Q34 146 34 138 Z" fill="${bodyTint}" stroke="${tankStroke}" stroke-width="2.2"/>
+            <rect x="43" y="86" width="42" height="24" rx="4" fill="#0f172a" stroke="${tankStroke}" stroke-width="1.2"/>
+            <text x="64" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.8" font-weight="800" fill="${isWhite ? '#ffffff' : '#4ade80'}">${isWhite ? 'PCP-1P' : 'VERDE'}</text>
+            <text x="64" y="159" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#cbd5e1">${fmt(cfg.totalMl)} ml</text>
+          </g>
+        `;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 330 172" class="w-full max-w-[340px] h-auto select-none" role="img" aria-label="Bancada visual com recipiente, proveta 100 ml e tira de pH">
+          ${vesselSvg}
+
+          <!-- Proveta Nalgon 100 ml -->
+          <g transform="translate(154, 14)">
+            <rect x="14" y="128" width="42" height="7" rx="3" fill="#475569"/>
+            <rect x="22" y="42" width="26" height="86" rx="3" fill="rgba(255,255,255,0.06)" stroke="#cbd5e1" stroke-width="1.6"/>
+            <rect x="24" y="${provetaY}" width="22" height="${provetaH}" fill="${cfg.liquidColor}" opacity="0.92"/>
+            <line x1="22" y1="62" x2="31" y2="62" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="22" y1="84" x2="33" y2="84" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="22" y1="106" x2="31" y2="106" stroke="#94a3b8" stroke-width="1"/>
+            <text x="35" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="#38bdf8">${provetaLabel}</text>
+            <text x="35" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#94a3b8">Proveta 100ml</text>
+          </g>
+
+          <!-- Tira de pH Cral TPH014 -->
+          <g transform="translate(242, 14)">
+            <rect x="14" y="24" width="52" height="114" rx="8" fill="#111827" stroke="#334155" stroke-width="1.4"/>
+            <text x="40" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="800" fill="#cbd5e1">TPH014</text>
+            <rect x="31" y="46" width="18" height="72" rx="3" fill="#f8fafc"/>
+            <rect x="33" y="50" width="14" height="11" rx="1.5" fill="${phPads[0]}"/>
+            <rect x="33" y="64" width="14" height="11" rx="1.5" fill="${phPads[1]}"/>
+            <rect x="33" y="78" width="14" height="11" rx="1.5" fill="${phPads[2]}"/>
+            <rect x="33" y="92" width="14" height="11" rx="1.5" fill="${phPads[3]}"/>
+            <text x="40" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="800" fill="#4ade80">${cfg.phCaption || '6,5–7,5'}</text>
+            <text x="40" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#94a3b8">Tira de pH</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 4-STEP BENCH CHECKLIST
+    // =========================================================
+    function renderBenchChecklist(prodMl, waterMl, totalMl, powderGrams, all01Ml, preImperMl) {
+      const box = document.getElementById('bench-checklist');
+      if (!box) return;
+
+      let steps = [];
+      if (powderGrams > 0) {
+        steps = [
+          `Colocar ${fmt(waterMl)} ml de água limpa primeiro no vaso`,
+          `Medir ${fmt(all01Ml)} ml All-01 + ${fmt(preImperMl)} ml Pré-Imper na proveta`,
+          `Pesar ${fmt(powderGrams)} g de Pó na Balança 0,1g e dissolver bem`,
+          `Aplicar em névoa fina, acionar cronômetro (10–15 min) e extrair`
+        ];
+      } else if (waterMl === 0) {
+        steps = [
+          `Conferir etiqueta do frasco (${fmt(totalMl)} ml puro / pronto uso)`,
+          `Calçar luvas nitrílicas e conferir bico em névoa controlada`,
+          `Aplicar sem adicionar água conforme orientação da bancada`,
+          `Conferir pH Cral TPH014 (6,5–7,5) antes da entrega final`
+        ];
+      } else {
+        steps = [
+          `Colocar ${fmt(waterMl)} ml de água limpa PRIMEIRO (evita espuma)`,
+          `Medir exatamente ${fmt(prodMl)} ml do produto na proveta/copo`,
+          `Agitar suavemente e aplicar em névoa fina (~20 cm do tecido)`,
+          `Acionar cronômetro (10–15 min), escovar e extrair com água pura`
+        ];
+      }
+
+      box.innerHTML = steps.map((txt, i) => {
+        const checked = !!state.benchChecks[i];
+        const style = checked
+          ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-200 line-through'
+          : 'bg-slate-900/90 border-slate-800 hover:border-sky-500 text-slate-200';
+        return `
+          <button type="button" onclick="toggleBenchCheck(${i})" class="tactile-btn w-full px-3 py-2 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 ${style}">
+            <span>${i + 1}º ${txt}</span>
+            <span class="font-mono-tech text-[11px] font-black px-1.5 py-0.5 rounded shrink-0 ${checked ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-sky-400'}">
+              ${checked ? 'OK' : (i + 1) + 'º'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleBenchCheck(idx) {
+      state.benchChecks[idx] = !state.benchChecks[idx];
+      if (state.benchChecks.every(Boolean)) playUiSound('checkAll');
+      else if (state.benchChecks[idx]) playUiSound('tick');
+      calculateAll();
+      persist();
+    }
+
+    function resetBenchChecks() {
+      playUiSound('tick');
+      state.benchChecks = [false, false, false, false];
+      calculateAll();
+      persist();
+    }
+
+    // =========================================================
+    // CALCULATE ALL & UPDATE DARK CONSOLE
+    // =========================================================
+    function calculateAll() {
+      if (state.activeTab === 'reverso') {
+        updateReverseResultPanel();
+        return;
+      }
+
+      const product = PRODUCTS.find(p => p.id === state.selectedProductId) || PRODUCTS[0];
+      const vessel = VESSELS.find(v => v.id === state.selectedVesselId) || VESSELS[0];
+      const totalMl = state.selectedVesselId === 'custom'
+        ? Math.max(50, Math.min(10000, Number(state.customTotalMl) || 500))
+        : vessel.totalMl;
+
+      const { prodMl, waterMl, powderGrams, all01Ml, preImperMl } = computeExactSolution(
+        totalMl,
+        state.selectedRatio,
+        !!product.isLotusExactFormula
+      );
+
+      let activeCode = product.codes;
+      if (product.id === 'pluri') activeCode = state.selectedRatio === 5 ? 'F03 (1:5)' : 'F01 / F02';
+      if (product.id === 'alvrefresh') activeCode = state.selectedRatio === 5 ? 'F07 (1:5)' : 'F07 (1:10)';
+
+      document.getElementById('selected-code-badge').textContent = activeCode;
+      document.getElementById('vessel-folga-hint').textContent = `${vessel.name} (${fmt(totalMl)} ml)`;
+      document.getElementById('stage-compat-badge').textContent = product.compatBadge;
+
+      document.getElementById('res-code-pill').textContent = activeCode;
+      const phPill = document.getElementById('res-ph-pill');
+      phPill.textContent = product.phPill;
+      phPill.className = `text-[11px] font-extrabold px-2 py-0.5 rounded border ${product.phPillClass}`;
+
+      const ratioLabel = product.isLotusExactFormula
+        ? 'Receita Oficial G&S'
+        : (state.selectedRatio === 1 ? 'Puro / Pronto Uso' : `1:${state.selectedRatio}`);
+      document.getElementById('res-product-title').textContent = `${product.fullName} • ${ratioLabel}`;
+      document.getElementById('res-vessel-subtitle').textContent = `Preparo para ${vessel.name} (${fmt(totalMl)} ml totais)`;
+
+      document.getElementById('res-product-ml').textContent = fmt(prodMl);
+      document.getElementById('res-water-ml').textContent = fmt(waterMl);
+      document.getElementById('res-total-ml').textContent = fmt(totalMl);
+      document.getElementById('res-vessel-short').textContent = vessel.short;
+      document.getElementById('svg-vessel-caption').textContent = `${vessel.short} (${fmt(totalMl)} ml)`;
+
+      document.getElementById('sticky-code').textContent = activeCode.split(' ')[0];
+      document.getElementById('sticky-prod').textContent = `${fmt(prodMl)}ml`;
+      document.getElementById('sticky-water').textContent = `${fmt(waterMl)}ml`;
+      document.getElementById('sticky-total').textContent = `${fmt(totalMl)}ml`;
+
+      updateSprayerSwitchBanner(vessel, product);
+
+      const assignedNameEl = document.getElementById('assigned-vessel-name');
+      const assignedBadgeEl = document.getElementById('assigned-vessel-badge');
+      if (assignedNameEl && assignedBadgeEl) {
+        let vesselInstruction = '';
+        let badgeTag = activeCode.split(' ')[0];
+        if (vessel.id === '900') {
+          vesselInstruction = 'Pulverizador Guarany VERDE (900 ml) • Base Etapa 1';
+          badgeTag = 'VERDE 900ml';
+        } else if (vessel.id === '1100') {
+          vesselInstruction = 'Pulverizador Guarany BRANCO PCP-1P (1.100 ml) • Ácido';
+          badgeTag = 'BRANCO 1.1L';
+        } else if (vessel.id === '1000') {
+          vesselInstruction = 'Pulverizador Guarany VERDE (1.000 ml) • Kit Power Trio Lótus';
+          badgeTag = 'LÓTUS 1L';
+        } else if (vessel.id === '500') {
+          vesselInstruction = `Frasco Borrifador 500 ml • Etiqueta ${activeCode}`;
+          badgeTag = activeCode.split(' ')[0];
+        } else {
+          vesselInstruction = `Recipiente Personalizado (${fmt(totalMl)} ml) • ${activeCode}`;
+          badgeTag = `${fmt(totalMl)}ml`;
+        }
+        assignedNameEl.textContent = vesselInstruction;
+        assignedBadgeEl.textContent = badgeTag;
+      }
+
+      let toolShort = 'Sem água';
+      let toolGuideHTML = '';
+      if (product.isLotusExactFormula) {
+        toolShort = 'Proveta + Balança';
+        toolGuideHTML = `Medir na <strong>Proveta 100 ml</strong>: <strong>${fmt(all01Ml)} ml All-01</strong> + <strong>${fmt(preImperMl)} ml Pré-Imper</strong> (total ${fmt(prodMl)} ml líq.) + pesar <strong>${fmt(powderGrams)} g de Pó</strong> na Balança 0,1g + <strong>${fmt(waterMl)} ml</strong> água limpa.`;
+      } else if (waterMl === 0) {
+        toolGuideHTML = `Frasco <strong>${fmt(totalMl)} ml puro/pronto uso</strong>. Não adicionar água.`;
+      } else if (prodMl <= 100) {
+        toolShort = '1x Proveta 100ml';
+        toolGuideHTML = `Medir <strong>${fmt(prodMl)} ml</strong> em 1 passada na <strong>Proveta Nalgon 100 ml</strong> + <strong>${fmt(waterMl)} ml</strong> de água limpa.`;
+      } else if (prodMl <= 200) {
+        const extra = Math.round((prodMl - 100) * 10) / 10;
+        toolShort = 'Proveta 2x / Copo 1L';
+        toolGuideHTML = `Medir <strong>100 ml + ${fmt(extra)} ml</strong> (2 passadas na Proveta 100 ml) ou usar o <strong>Copo Medidor 1 L</strong>.`;
+      } else {
+        toolShort = 'Copo Medidor 1 L';
+        toolGuideHTML = `Medir <strong>${fmt(prodMl)} ml</strong> diretamente no <strong>Copo Medidor 1 L</strong> + <strong>${fmt(waterMl)} ml</strong> de água limpa.`;
+      }
+      document.getElementById('res-measure-tool').textContent = toolShort;
+      document.getElementById('res-physical-tool-guide').innerHTML = toolGuideHTML;
+      document.getElementById('res-safety-warning').textContent = product.warning;
+
+      const lotusAlert = document.getElementById('lotus-powder-alert');
+      if (powderGrams > 0) {
+        document.getElementById('lotus-powder-badge').textContent = `+ ${fmt(powderGrams)} g`;
+        document.getElementById('lotus-powder-detail').innerHTML =
+          `<span class="text-orange-200">${fmt(all01Ml)} ml</span> All-01 + <span class="text-orange-200">${fmt(preImperMl)} ml</span> Pré-Imper + <span class="underline text-white">${fmt(powderGrams)} g Pó</span> na Balança 0,1g (dissolver bem na água limpa).`;
+        lotusAlert.classList.remove('hidden');
+      } else {
+        lotusAlert.classList.add('hidden');
+      }
+
+      renderRealisticStage({
+        vesselType: vessel.type,
+        totalMl,
+        maxCapMl: vessel.maxCapMl,
+        prodMl,
+        waterMl,
+        liquidColor: product.liquidColor,
+        activeCode: activeCode.split(' ')[0],
+        phPads: product.phPads,
+        phCaption: product.phCaption
+      });
+
+      renderBenchChecklist(prodMl, waterMl, totalMl, powderGrams, all01Ml, preImperMl);
+    }
+
+    function updateReverseResultPanel() {
+      const inputEl = document.getElementById('rev-prod-input');
+      const prodMl = Math.max(1, Math.min(5000, Number(inputEl ? inputEl.value : 45) || 45));
+      state.revProdMl = prodMl;
+
+      let totalMl = Math.round((prodMl * state.revRatio) * 10) / 10;
+      let powderGrams = 0;
+      let all01Ml = 0;
+      let preImperMl = 0;
+
+      if (state.revProductId === 'lotus_10') {
+        totalMl = Math.round((prodMl / 37.5) * 1000 * 10) / 10;
+        powderGrams = Math.round((prodMl / 37.5) * 5 * 10) / 10;
+        all01Ml = Math.round((prodMl * (25 / 37.5)) * 10) / 10;
+        preImperMl = Math.round((prodMl * (12.5 / 37.5)) * 10) / 10;
+      }
+      const waterMl = Math.round((totalMl - prodMl) * 10) / 10;
+
+      const switchBanner = document.getElementById('sprayer-switch-banner');
+      if (switchBanner) switchBanner.classList.add('hidden');
+
+      document.getElementById('res-code-pill').textContent = state.revCode;
+      const phPill = document.getElementById('res-ph-pill');
+      phPill.textContent = state.revPhBadge;
+      phPill.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded border bg-sky-500/20 text-sky-300 border-sky-500/30';
+
+      document.getElementById('res-product-title').textContent = state.revTitle;
+      document.getElementById('res-vessel-subtitle').textContent = `Cálculo Reverso para ${fmt(prodMl)} ml de concentrado`;
+
+      document.getElementById('res-product-ml').textContent = fmt(prodMl);
+      document.getElementById('res-water-ml').textContent = fmt(waterMl);
+      document.getElementById('res-total-ml').textContent = fmt(totalMl);
+
+      let fitLabel = 'Copo Medidor 1 L';
+      let fitAdvice = '';
+      let fitCalloutName = '';
+      let fitBadge = 'REVERSO';
+
+      if (totalMl <= 500) {
+        fitLabel = 'Frasco 500 ml';
+        fitAdvice = `Cabe perfeitamente em <strong>1 Frasco Borrifador de 500 ml</strong> (sobram ${fmt(500 - totalMl)} ml).`;
+        fitCalloutName = `Frasco Borrifador 500 ml • Modo Reverso (${state.revCode})`;
+        fitBadge = '500ml';
+      } else if (totalMl <= 900) {
+        fitLabel = 'Guarany 900 ml';
+        fitAdvice = 'Use o <strong>Pulverizador Guarany Verde (base 900 ml)</strong> deixando câmara de ar livre.';
+        fitCalloutName = 'Pulverizador Guarany VERDE (até 900 ml) • Reverso';
+        fitBadge = 'VERDE 900ml';
+      } else if (totalMl <= 1100) {
+        fitLabel = 'Branco PCP-1P';
+        fitAdvice = 'Use o <strong>Pulverizador Branco PCP-1P (1.100 ml úteis)</strong>.';
+        fitCalloutName = 'Pulverizador Branco PCP-1P (até 1.100 ml) • Reverso';
+        fitBadge = 'PCP-1P 1.1L';
+      } else {
+        fitLabel = 'Múltiplos Frascos';
+        fitAdvice = `Volume de <strong>${fmt(totalMl)} ml</strong> excede 1 pulverizador: divida em 2 recipientes.`;
+        fitCalloutName = `Dividir em 2 Recipientes (${fmt(totalMl)} ml totais)`;
+        fitBadge = '2 FRASCOS';
+      }
+
+      const assignedNameEl = document.getElementById('assigned-vessel-name');
+      const assignedBadgeEl = document.getElementById('assigned-vessel-badge');
+      if (assignedNameEl && assignedBadgeEl) {
+        assignedNameEl.textContent = fitCalloutName;
+        assignedBadgeEl.textContent = fitBadge;
+      }
+
+      document.getElementById('res-vessel-short').textContent = fitLabel;
+      document.getElementById('svg-vessel-caption').textContent = `${fitLabel} (${fmt(totalMl)} ml)`;
+      document.getElementById('rev-vessel-fit-box').innerHTML = `<strong>Recipiente recomendado:</strong> ${fitAdvice}`;
+
+      document.getElementById('sticky-code').textContent = state.revCode.split('/')[0];
+      document.getElementById('sticky-prod').textContent = `${fmt(prodMl)}ml`;
+      document.getElementById('sticky-water').textContent = `${fmt(waterMl)}ml`;
+      document.getElementById('sticky-total').textContent = `${fmt(totalMl)}ml`;
+
+      document.getElementById('res-measure-tool').textContent = prodMl <= 100 ? 'Proveta 100ml' : 'Copo 1 L';
+      document.getElementById('res-physical-tool-guide').innerHTML = `Adicione <strong>${fmt(waterMl)} ml de água limpa</strong> aos <strong>${fmt(prodMl)} ml</strong> de concentrado para obter <strong>${fmt(totalMl)} ml</strong>.`;
+      document.getElementById('res-safety-warning').textContent = 'Coloque sempre a água limpa antes do concentrado para evitar espuma excessiva na medição.';
+
+      const lotusAlert = document.getElementById('lotus-powder-alert');
+      if (powderGrams > 0) {
+        document.getElementById('lotus-powder-badge').textContent = `+ ${fmt(powderGrams)} g`;
+        document.getElementById('lotus-powder-detail').innerHTML =
+          `Para ${fmt(prodMl)} ml de base líquida Lótus (${fmt(all01Ml)} ml All-01 + ${fmt(preImperMl)} ml Pré-Imper), pesar <span class="underline text-white">${fmt(powderGrams)} g Pó</span> na Balança 0,1g.`;
+        lotusAlert.classList.remove('hidden');
+      } else {
+        lotusAlert.classList.add('hidden');
+      }
+
+      renderRealisticStage({
+        vesselType: totalMl <= 500 ? 'spray500' : (totalMl <= 900 ? 'guarany900' : 'branco1100'),
+        totalMl,
+        maxCapMl: Math.max(totalMl, 500),
+        prodMl,
+        waterMl,
+        liquidColor: state.revColor,
+        activeCode: state.revCode.split('/')[0],
+        phPads: ['#a3e635', '#22c55e', '#10b981', '#eab308'],
+        phCaption: 'pH 6,5–7,5'
+      });
+
+      renderBenchChecklist(prodMl, waterMl, totalMl, powderGrams, all01Ml, preImperMl);
+      persist();
+    }
+
+    // =========================================================
+    // INTEGRATED CHEMICAL ACTION TIMER (10 MIN / 15 MIN + BEEP)
+    // =========================================================
+    let chemTimerInterval = null;
+    let chemRemainingSec = 600;
+    let chemIsRunning = false;
+
+    function playGentleBeep() {
+      if (!state.soundEnabled) return;
+      playToneSequence([
+        { freq: 880, dur: 0.18, vol: 0.18, type: 'sine', delay: 0 },
+        { freq: 880, dur: 0.18, vol: 0.18, type: 'sine', delay: 0.25 },
+        { freq: 1046.5, dur: 0.26, vol: 0.2, type: 'sine', delay: 0.5 }
+      ]);
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('timer-display');
+      const status = document.getElementById('timer-status-badge');
+      const toggleBtn = document.getElementById('btn-timer-toggle');
+      if (!disp || !status || !toggleBtn) return;
+
+      const mins = Math.floor(chemRemainingSec / 60);
+      const secs = chemRemainingSec % 60;
+      disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (chemRemainingSec === 0) {
+        disp.className = 'font-mono-tech text-xl font-black text-emerald-300 bg-emerald-950 border-2 border-emerald-400 px-2.5 py-1 rounded-lg tracking-wider';
+        status.textContent = '✅ Tempo concluído! Iniciar escovação/extração agora.';
+        status.className = 'block text-[10px] font-bold text-emerald-300';
+      } else if (chemIsRunning) {
+        disp.className = 'font-mono-tech text-xl font-black text-sky-300 bg-slate-950 border-2 border-sky-400 px-2.5 py-1 rounded-lg tracking-wider';
+        status.textContent = '⏳ Produto agindo no tecido (não deixar secar)...';
+        status.className = 'block text-[10px] font-semibold text-sky-300';
+      } else {
+        disp.className = 'font-mono-tech text-xl font-black text-white bg-slate-950 border border-slate-700 px-2.5 py-1 rounded-lg tracking-wider';
+        status.textContent = 'Pronto — evita o produto secar na fibra';
+        status.className = 'block text-[10px] text-slate-400';
+      }
+
+      toggleBtn.textContent = chemIsRunning ? 'Pausar' : (chemTimerInterval ? 'Retomar' : 'Iniciar');
+    }
+
+    function startChemicalTimer(minutes) {
+      playUiSound('timerStart');
+      if (chemTimerInterval) clearInterval(chemTimerInterval);
+      chemRemainingSec = minutes * 60;
+      chemIsRunning = true;
+      updateTimerUI();
+
+      chemTimerInterval = setInterval(() => {
+        if (!chemIsRunning) return;
+        chemRemainingSec = Math.max(0, chemRemainingSec - 1);
+        updateTimerUI();
+        if (chemRemainingSec === 0) {
+          clearInterval(chemTimerInterval);
+          chemTimerInterval = null;
+          chemIsRunning = false;
+          updateTimerUI();
+          playGentleBeep();
+        }
+      }, 1000);
+    }
+
+    function toggleChemicalTimer() {
+      if (chemRemainingSec === 0) {
+        startChemicalTimer(10);
+        return;
+      }
+      if (!chemTimerInterval) {
+        playUiSound('timerStart');
+        chemIsRunning = true;
+        chemTimerInterval = setInterval(() => {
+          if (!chemIsRunning) return;
+          chemRemainingSec = Math.max(0, chemRemainingSec - 1);
+          updateTimerUI();
+          if (chemRemainingSec === 0) {
+            clearInterval(chemTimerInterval);
+            chemTimerInterval = null;
+            chemIsRunning = false;
+            updateTimerUI();
+            playGentleBeep();
+          }
+        }, 1000);
+      } else {
+        chemIsRunning = !chemIsRunning;
+      }
+      updateTimerUI();
+    }
+
+    function resetChemicalTimer() {
+      if (chemTimerInterval) {
+        clearInterval(chemTimerInterval);
+        chemTimerInterval = null;
+      }
+      chemRemainingSec = 600;
+      chemIsRunning = false;
+      updateTimerUI();
+    }
+
+    // =========================================================
+    // INTERACTIVE CRAL TPH014 pH STRIP READER
+    // =========================================================
+    function evaluatePhStrip(reading) {
+      playUiSound(reading === 'neutral' ? 'phOk' : 'phWarn');
+      const box = document.getElementById('ph-reader-feedback');
+      if (!box) return;
+
+      document.querySelectorAll('.ph-read-btn').forEach(btn => {
+        const active = btn.dataset.ph === reading;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-white', active);
+      });
+
+      box.classList.remove('hidden');
+      if (reading === 'neutral') {
+        box.className = 'rounded-lg p-2 text-[11px] font-semibold leading-snug border border-emerald-400/70 bg-emerald-950/80 text-emerald-200';
+        box.innerHTML = '✅ <strong>pH Neutro Validado (6,5–7,5):</strong> Fibra segura e sem risco de amarelamento! <strong>Liberado</strong> aplicar névoa leve do <strong>Sanitizante Vonixx (F09/F10)</strong> e finalizar.';
+      } else if (reading === 'alkaline') {
+        box.className = 'rounded-lg p-2 text-[11px] font-semibold leading-snug border border-rose-400/70 bg-rose-950/80 text-rose-200';
+        box.innerHTML = '🛑 <strong>BLOQUEIO — Residual Alcalino (&ge; 8,0):</strong> Risco de amarelamento ao secar! Aplicar névoa leve de <strong>Xtreme Alvrefresh 1:10</strong> (Branco PCP-1P ou F07), fazer 1 enxágue extra com água pura na IPC e retestar a tira.';
+      } else {
+        box.className = 'rounded-lg p-2 text-[11px] font-semibold leading-snug border border-amber-400/70 bg-amber-950/80 text-amber-200';
+        box.innerHTML = '⚠ <strong>pH Ácido (&lt; 6,0):</strong> Excesso de peróxido na fibra. Fazer <strong>2 passadas extras de enxágue</strong> com água limpa pura na extratora IPC + sucção firme a seco antes do Sanitizante Vonixx.';
+      }
+    }
+
+    // =========================================================
+    // HOLLYWOOD INTRO & PEDRO PHOTO UPLOAD (COMPRESSED)
+    // =========================================================
+    let introTimer = null;
+
+    function runHollywoodIntro(keepLonger) {
+      const overlay = document.getElementById('hollywood-intro');
+      if (!overlay) return;
+      overlay.classList.remove('hidden', 'curtain-exit');
+
+      let pct = 0;
+      const bar = document.getElementById('intro-progress-bar');
+      const pctTxt = document.getElementById('intro-pct');
+      const ok1 = document.getElementById('boot-ok-1');
+      const ok2 = document.getElementById('boot-ok-2');
+      const ok3 = document.getElementById('boot-ok-3');
+      const l1 = document.getElementById('boot-line-1');
+      const l2 = document.getElementById('boot-line-2');
+      const l3 = document.getElementById('boot-line-3');
+
+      [ok1, ok2, ok3].forEach(el => { if (el) el.classList.add('opacity-0'); });
+      [l1, l2, l3].forEach(el => { if (el) el.classList.remove('text-white'); });
+
+      if (introTimer) clearInterval(introTimer);
+      introTimer = setInterval(() => {
+        pct = Math.min(100, pct + 10);
+        if (bar) bar.style.width = pct + '%';
+        if (pctTxt) pctTxt.textContent = pct + '%';
+
+        if (pct >= 30 && ok1 && l1) { ok1.classList.remove('opacity-0'); l1.classList.add('text-white'); }
+        if (pct >= 60 && ok2 && l2) { ok2.classList.remove('opacity-0'); l2.classList.add('text-white'); }
+        if (pct >= 90 && ok3 && l3) {
+          ok3.classList.remove('opacity-0');
+          l3.classList.add('text-white');
+          const img = document.getElementById('pedro-intro-avatar');
+          if (img && !img.classList.contains('hidden')) img.classList.add('scale-110');
+        }
+
+        if (pct >= 100) {
+          clearInterval(introTimer);
+          introTimer = null;
+          setTimeout(() => dismissHollywoodIntro(false), keepLonger ? 1600 : 750);
+        }
+      }, 65);
+    }
+
+    function dismissHollywoodIntro(fromUser) {
+      if (fromUser) playUiSound('enter');
+      if (introTimer) {
+        clearInterval(introTimer);
+        introTimer = null;
+      }
+      const overlay = document.getElementById('hollywood-intro');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      overlay.classList.add('curtain-exit');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        const img = document.getElementById('pedro-intro-avatar');
+        if (img) img.classList.remove('scale-110');
+      }, 450);
+    }
+
+    function replayHollywoodIntro(keepLonger) {
+      runHollywoodIntro(!!keepLonger);
+    }
+
+    function applyPedroAvatarSrc(srcUrl) {
+      if (!srcUrl) return;
+      const introImg = document.getElementById('pedro-intro-avatar');
+      const headerImg = document.getElementById('pedro-header-avatar');
+      const introFb = document.getElementById('pedro-intro-fallback');
+      const headerFb = document.getElementById('pedro-header-fallback');
+
+      if (introImg) { introImg.src = srcUrl; introImg.classList.remove('hidden'); }
+      if (headerImg) { headerImg.src = srcUrl; headerImg.classList.remove('hidden'); }
+      if (introFb) introFb.classList.add('hidden');
+      if (headerFb) headerFb.classList.add('hidden');
+    }
+
+    function handlePedroPhotoUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rawUrl = e.target ? e.target.result : '';
+        if (!rawUrl) return;
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 420;
+            const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+            applyPedroAvatarSrc(compressed);
+            try { window.localStorage.setItem(AVATAR_STORAGE_KEY, compressed); } catch (err) {}
+          } catch (err) {
+            applyPedroAvatarSrc(rawUrl);
+          }
+          replayHollywoodIntro(true);
+        };
+        img.onerror = function () {
+          applyPedroAvatarSrc(rawUrl);
+          replayHollywoodIntro(true);
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================
+    // PWA ENGINE (APP ICON, MANIFEST & IPHONE/ANDROID INSTALLER)
+    // =========================================================
+    let deferredInstallPrompt = null;
+
+    function createPwaIconDataUrl(size) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+
+        const grad = ctx.createRadialGradient(size * 0.5, size * 0.35, size * 0.08, size * 0.5, size * 0.5, size * 0.72);
+        grad.addColorStop(0, '#0ea5e9');
+        grad.addColorStop(0.45, '#0f172a');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = Math.max(3, size * 0.032);
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.48, size * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(size * 0.25)}px Inter, -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('360°', size * 0.52, size * 0.45);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `800 ${Math.round(size * 0.11)}px monospace`;
+        ctx.fillText('PPE • PEDRO', size * 0.5, size * 0.67);
+
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setupPwaInstallSupport() {
+      const icon180 = createPwaIconDataUrl(180);
+      const icon192 = createPwaIconDataUrl(192);
+      const icon512 = createPwaIconDataUrl(512);
+
+      if (icon180) {
+        const appleLink = document.getElementById('dynamic-apple-icon');
+        const favLink = document.getElementById('dynamic-favicon');
+        const modalIcon = document.getElementById('install-modal-icon');
+        if (appleLink) appleLink.href = icon180;
+        if (favLink) favLink.href = icon180;
+        if (modalIcon) modalIcon.src = icon180;
+      }
+
+      try {
+        const startUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? window.location.href
+          : '.';
+        const manifest = {
+          name: 'Calculadora PPE-360° — Operação Pedro',
+          short_name: 'PPE-360°',
+          description: 'Bancada Interativa de Diluição e Sequência Química para Higienização de Estofados',
+          start_url: startUrl,
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestEl = document.getElementById('dynamic-manifest');
+        if (manifestEl) manifestEl.href = manifestUrl;
+      } catch (e) {}
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installBtn = document.getElementById('btn-install-app');
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      switchInstallGuide(isIos ? 'ios' : 'android');
+      const devLabel = document.getElementById('install-device-label');
+      if (devLabel) {
+        devLabel.textContent = isIos ? 'Detectado: iPhone (Safari)' : 'Detectado: Android / Navegador';
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const nativeBox = document.getElementById('native-android-install-box');
+      if (nativeBox) nativeBox.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+      if (installBtn) installBtn.classList.add('hidden');
+      closeInstallModal();
+    });
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      playUiSound('enter');
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      const nativeBox = document.getElementById('native-android-install-box');
+      if (nativeBox) nativeBox.classList.add('hidden');
+    }
+
+    function openInstallModal() {
+      playUiSound('vessel');
+      const modal = document.getElementById('install-app-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-app-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchInstallGuide(platform) {
+      const isIos = platform === 'ios';
+      const iosPanel = document.getElementById('inst-guide-ios');
+      const andPanel = document.getElementById('inst-guide-android');
+      const iosBtn = document.getElementById('inst-tab-ios');
+      const andBtn = document.getElementById('inst-tab-android');
+      if (iosPanel) iosPanel.classList.toggle('hidden', !isIos);
+      if (andPanel) andPanel.classList.toggle('hidden', isIos);
+      if (iosBtn) {
+        iosBtn.className = isIos
+          ? 'tactile-btn py-1.5 px-2 rounded-lg text-xs font-extrabold bg-sky-500 text-slate-950'
+          : 'tactile-btn py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300';
+      }
+      if (andBtn) {
+        andBtn.className = !isIos
+          ? 'tactile-btn py-1.5 px-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950'
+          : 'tactile-btn py-1.5 px-2 rounded-lg text-xs font-bold text-slate-300';
+      }
+    }
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    function initApp() {
+      setupPwaInstallSupport();
+
+      try {
+        const savedAvatar = window.localStorage.getItem(AVATAR_STORAGE_KEY);
+        if (savedAvatar) applyPedroAvatarSrc(savedAvatar);
+      } catch (e) {}
+
+      const saved = safeLoad();
+      if (saved && typeof saved === 'object') {
+        state = Object.assign({}, state, saved);
+        if (!Array.isArray(state.benchChecks) || state.benchChecks.length !== 4) {
+          state.benchChecks = [false, false, false, false];
+        }
+      }
+      state.activeTab = 'vaso';
+
+      const customInp = document.getElementById('custom-vol-input');
+      if (customInp) customInp.value = state.customTotalMl || 500;
+      const revInp = document.getElementById('rev-prod-input');
+      if (revInp) revInp.value = state.revProdMl || 45;
+
+      document.querySelectorAll('.rev-preset-btn').forEach(btn => {
+        const active = btn.dataset.rev === state.revProductId;
+        btn.className = active
+          ? 'rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-left'
+          : 'rev-preset-btn tactile-btn p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 text-left';
+      });
+
+      updateSoundButton();
+      updateScaleButtons();
+      updateScenarioButtons();
+      renderLeftBaseGrid();
+      renderSequenceBar();
+      renderCodeGrid();
+      renderRatioGrid();
+      renderVesselGrid();
+      renderAllLabelsDirectory();
+      updateTimerUI();
+      updateMobileToggleButton();
+
+      if (state.activeScenario && SCENARIO_SEQUENCES[state.activeScenario]) {
+        applyScenarioStep(state.activeStepIndex || 0, false);
+      } else {
+        calculateAll();
+      }
+      runHollywoodIntro(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
